@@ -1,7 +1,8 @@
 import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 import { SEDI } from './data.js';
-import { creaBirra, creaPanino } from './scene.js';
+import { intro } from './intro.js';
+import { creaBirra, creaPanino, creaPorte, versabile } from './scene.js';
 import { mio, premio } from './sconto.js';
 
 const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
@@ -20,11 +21,37 @@ document.addEventListener('click', (e) => {
   if (h === 'main') { const m = $('main'); m.tabIndex = -1; return m.focus({ preventScroll: true }); }
   if (VISTE.includes(h) && !(h === 'prenota' && !$('#prenota').hidden)) {
     if (h === vista) return vai(0);
-    if (a.classList.contains('porta') && !calmo) { a.classList.add('presa'); return setTimeout(() => entra(h, true), 420); }
+    if (a.classList.contains('porta') && !calmo) { a.classList.add('presa'); a.parentNode.classList.add(a.classList[1]); return setTimeout(() => entra(h, true), 560); }
     return entra(h, true);
   }
   vai($('#' + h));
 });
+
+/* ---------- la home: all'ingresso il bicchiere si riempie e il panino si compone, poi ogni metà risponde al passaggio ---------- */
+const porte = creaPorte($('.p-birra .scatto'), $('.p-burger .scatto')), home = { da: null, nata: performance.now(), apri: 0, su: false, versa: 0 };
+$('.p-burger').addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && (home.su = true)); $('.p-burger').addEventListener('pointerleave', () => (home.su = false));
+$('.p-birra').addEventListener('pointerenter', (e) => { const n = performance.now(); if (e.pointerType === 'mouse' && !calmo && home.da && n - home.da > 3000 && n > home.versa) home.versa = n + 3200; });
+function disegnaHome(now) {
+  if (vista !== 'home' || scrollY > innerHeight) return;
+  if (home.attesa) { porte.birra(0); porte.burger(0, 0); return; }
+  if (home.da == null) { if (!calmo && !versabile() && now - home.nata < 6000) { porte.birra(0); porte.burger(0, 0); return; } home.da = now; home.fatto = ''; }
+  const t = calmo ? 1 : unit((now - home.da - 150) / 2600), m = 3200 - (home.versa - now), svuota = m < 400, mesce = m < 3200 ? (svuota ? 1 - m / 400 : unit((m - 400) / 2700)) : t; home.apri += ((home.su ? 1 : 0) - home.apri) * 0.14; if (home.apri < 0.002) home.apri = 0;
+  const f = `${mesce} ${t} ${home.apri.toFixed(3)} ${versabile()}`; if (f === home.fatto) return; home.fatto = f; porte.birra(mesce, svuota); porte.burger(t, home.apri);
+}
+
+/* ---------- il racconto della home: tre foto e una parola che gira ---------- */
+const storia = { el: $('.storia'), foto: $$('.scatti picture'), img: $$('.scatti img'), parole: $$('.ruota span'), righe: $$('.righe p'), tacche: $$('.tacche i'), a: 0, h: 1, q: null };
+const morbido = (v) => { v = unit(v); return v * v * (3 - 2 * v); };
+function racconta(y, H) {
+  if (vista !== 'home' || calmo || y < storia.a - H * 1.1 || y > storia.a + storia.h + H * 1.1) return;
+  const q = (y - storia.a) / storia.h; storia.q = storia.q == null || Math.abs(q - storia.q) < 0.0004 ? q : storia.q + (q - storia.q) * 0.2; if (storia.q === storia.visto) return; storia.visto = storia.q; const x = storia.q * 3;
+  for (let i = 0; i < 3; i++) {
+    const entra = i ? morbido((x - i + 0.28) / 0.5) : 1, esce = i < 2 ? morbido((x - i - 0.72) / 0.5) : 0; // la foto dopo sale come un sipario, quella prima arretra
+    storia.foto[i].style.clipPath = `inset(${((1 - entra) * 100).toFixed(2)}% 0 0 0)`; storia.foto[i].style.visibility = entra > 0 && esce < 1 ? '' : 'hidden'; storia.img[i].style.transform = `translateY(${((1 - entra) * 18 - esce * 12).toFixed(2)}%) scale(${(1.22 - 0.16 * unit((x - i + 0.6) / 1.6)).toFixed(4)})`;
+    storia.parole[i].style.transform = `translateY(${((1 - entra) * 115 - esce * 125).toFixed(1)}%)`; const o = Math.min(i ? unit((entra - 0.55) / 0.45) : 1, unit(1 - esce / 0.45)); storia.righe[i].style.opacity = o; storia.righe[i].style.transform = `translateY(${((1 - entra) * 24 - esce * 24).toFixed(1)}px)`;
+    storia.tacche[i].style.setProperty('--v', unit(x - i).toFixed(3));
+  }
+}
 
 /* ---------- le viste: la home fa scegliere, ogni scelta ha il suo percorso ---------- */
 const VISTE = ['home', 'birra', 'hamburger', 'menu', 'prenota']; let vista = '';
@@ -32,7 +59,7 @@ const TITOLI = { birra: 'Scegli la tua birra', hamburger: 'Scegli il tuo hamburg
 const daHash = () => { const h = location.hash.slice(1).replace('apertura-', ''); return VISTE.includes(h) ? h : 'home'; };
 function entra(v, nuova) {
   vista = v; document.documentElement.dataset.vista = v; if (nuova) try { history.pushState(null, '', '#' + v); } catch { /* resta com'è */ }
-  $$('[data-in]').forEach((s) => (s.hidden = !s.dataset.in.split(' ').includes(v))); $$('.presa').forEach((p) => p.classList.remove('presa'));
+  $$('[data-in]').forEach((s) => (s.hidden = !s.dataset.in.split(' ').includes(v))); $$('.presa').forEach((p) => { p.classList.remove('presa'); p.parentNode.className = 'porte'; }); home.da = null;
   $$('#nav a').forEach((a) => (a.getAttribute('href') === '#' + v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
   $('#titolo-carta').textContent = TITOLI[v] || 'Il menù'; $('#cerca').value = ''; mostra({ k: v === 'birra' ? 'bere' : 'cibo', q: '', s: null });
   if (lenis) { lenis.resize(); lenis.scrollTo(0, { immediate: true, force: true }); } scrollTo(0, 0); misura();
@@ -65,19 +92,20 @@ $$('[data-sez]').forEach((b) => (b.onclick = () => mostra({ s: b.dataset.sez }))
 const scene = [{ el: $('#scena-birra'), ...creaBirra($('#scena-birra .vista')) }, { el: $('#scena-burger'), ...creaPanino($('#scena-burger .vista'), $('.strati')) }];
 let prenotaY = 1e9, inizioDock = 0;
 function misura() {
+  if (vista === 'home') { porte.misura(); home.fatto = ''; storia.a = storia.el.getBoundingClientRect().top + scrollY; storia.h = Math.max(1, storia.el.offsetHeight - innerHeight); storia.visto = null; }
   for (const s of scene) { if (s.el.hidden) continue; const p = $('.pin', s.el); s.a = s.el.getBoundingClientRect().top + scrollY; s.h = Math.max(1, s.el.offsetHeight - p.offsetHeight); const alti = calmo ? 250 : Math.max($('.intro', s.el).offsetHeight, $('.suo', s.el).offsetHeight) + 21; /* su telefono la figura finisce sempre sopra il testo */ s.misura(p.clientWidth, calmo ? Math.max(540, innerHeight) : p.clientHeight, alti); s.visto = -1; }
-  const qui = scene.find((s) => !s.el.hidden); inizioDock = qui ? qui.a + qui.h + innerHeight * 0.6 : innerHeight * (vista === 'menu' ? 0.2 : 0.7); // mai sopra le animazioni
+  const qui = scene.find((s) => !s.el.hidden); inizioDock = qui ? qui.a + qui.h + innerHeight * 0.6 : vista === 'home' ? storia.a + (calmo ? 0 : storia.h + innerHeight * 0.5) : innerHeight * 0.2; // mai sopra le animazioni
   prenotaY = $('#prenota').hidden ? 1e9 : $('#prenota').getBoundingClientRect().top + scrollY;
 }
 const mostraBlocco = (e, o) => { e.style.opacity = o; e.style.visibility = o > 0.01 ? '' : 'hidden'; };
 $('.ancora').onclick = () => { scene[0].auto = { da: performance.now(), y: scrollY }; };
 function giro(now) {
-  lenis?.raf(now); const y = scrollY, H = innerHeight;
+  lenis?.raf(now); const y = scrollY, H = innerHeight; disegnaHome(now); racconta(y, H);
   for (const s of scene) {
     if (s.el.hidden) { s.q = s.auto = null; continue; } s.carica(); if (y > s.a + s.h + H * 1.1) continue;
     const q = calmo ? 1 : unit((y - s.a) / s.h); s.q = s.q == null || Math.abs(q - s.q) < 0.0004 ? q : s.q + (q - s.q) * 0.25; // un filo di inerzia, anche col dito
     if (s.auto) { // "Ne voglio un'altra": il bicchiere si svuota e si riempie da solo, finché non si scorre
-      const t = now - s.auto.da; if (t < 4600 && Math.abs(y - s.auto.y) < 30) { s.disegna(t < 600 ? 1 - Math.max(0, t) / 600 : unit((t - 600) / 4000)); continue; }
+      const t = now - s.auto.da; if (t < 4600 && Math.abs(y - s.auto.y) < 30) { s.disegna(t < 600 ? 1 - Math.max(0, t) / 600 : unit((t - 600) / 4000), t < 600); continue; }
       s.q = t < 4600 ? unit((t - 600) / 4000) : q; s.auto = null; s.visto = -1;
     }
     if (s.q !== s.visto || s.nuovo?.()) { s.visto = s.q; s.disegna(s.q); if (!calmo) { mostraBlocco($('.intro', s.el), unit((0.34 - s.q) / 0.1)); mostraBlocco($('.suo', s.el), unit((s.q - 0.46) / 0.1)); $('.giu', s.el).style.opacity = unit(1 - s.q * 25); } }
@@ -104,7 +132,7 @@ function aggiorna() {
   $('.c-dove').textContent = `La Birreria ${s.nome}`; $('.c-quando').textContent = quando ? quando + (pren.o ? `, ore ${pren.o}` : '') : 'Scegli giorno e ora'; $('.c-chi').textContent = persone();
   $('.c-buono').hidden = !b; $('.sconto').hidden = !!b; if (b) $('.c-buono').textContent = `Sconto del 10%, codice ${b.codice}` + (s.wa ? '' : '. Mostralo al locale.');
   $('.solo-faenza').hidden = !s.wa; $('.c-err').textContent = '';
-  const a = $('#invia'); a.textContent = s.wa ? 'Manda la richiesta su WhatsApp' : 'Continua e conferma';
+  const a = $('#invia'); if (s.wa) a.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg>Manda la richiesta su WhatsApp'; else a.textContent = 'Continua e conferma';
   a.href = s.wa ? `https://wa.me/${s.wa}?text=${encodeURIComponent(`Ciao! Vorrei prenotare a La Birreria ${s.nome}.\n${persone()}, ${quando}, ore ${pren.o}.\nNome: ${nome}${note ? `\nRichieste: ${note}` : ''}${b ? `\nHo lo sconto del 10%, codice ${b.codice}` : ''}`)}` : s.form;
   $('.c-nota').replaceChildren(s.wa ? 'Si apre WhatsApp con il messaggio già scritto: il tavolo è tuo quando il locale ti risponde. Oppure chiama il ' : 'Si apre il modulo di prenotazione del locale di Forlì, dove inserisci i tuoi dati. Oppure chiama il ', Object.assign(el('a', '', s.tel), { href: 'tel:' + s.num }), '.', ...(s.form && pren.o && +pren.o.slice(0, 2) < 19 ? [' La cucina apre alle 19:00.'] : []));
 }
@@ -121,3 +149,9 @@ entra(daHash()); requestAnimationFrame(giro);
 const prepara = () => scene.forEach((s) => s.carica()); // dalla home si preparano già i due percorsi
 if (document.readyState === 'complete') prepara(); else addEventListener('load', prepara);
 new ResizeObserver(misura).observe($('main')); addEventListener('resize', misura); document.fonts?.ready.then(misura);
+
+/* ---------- l'intro: solo quando si arriva sulla home, un tocco la salta ---------- */
+{ const s = $('.sipario');
+  if (calmo || vista !== 'home') s.remove();
+  else { home.attesa = true; lenis?.stop(); intro(s, $('#logo path').getAttribute('d'), () => { home.attesa = false; home.da = null; home.nata = performance.now(); lenis?.start(); $('.scelta').animate([{ transform: 'scale(1.14)' }, { transform: 'none' }], { duration: 1100, easing: 'cubic-bezier(.16, 1, .3, 1)' }); }); }
+}

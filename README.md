@@ -19,10 +19,14 @@ Bozza del nuovo sito. Vite e Lenis, nessun framework.
 
 ## Il percorso
 
+0. Intro (`src/intro.js`): il logo si monta in verticale, si corica e lo zoom entra nella home. Solo arrivando sulla home; un tocco la salta.
 1. Home: "Cosa ti va stasera?", Birra o Hamburger.
 2. `#birra` o `#hamburger`: l'animazione guidata dallo scroll, poi solo la lista di quella scelta. "Ne voglio un'altra" riempie il bicchiere da solo.
 3. L'abbinamento ("E da mangiare?", "E da bere?") porta all'altro percorso.
+   Sotto la scelta: "Good beer, food, mood" guidato dallo scroll (`racconta` in `src/main.js`) e le due sedi.
 4. Prenotazione. `#menu` è il menù completo, `#prenota` la prenotazione diretta.
+
+La leva della spina è separata dai fotogrammi (`public/spina/piastra.webp` e `leva.webp`) e ruota insieme al getto: vedi `tiro` in `src/scene.js`.
 
 Ogni sezione di `index.html` dichiara in `data-in` in quali viste compare.
 

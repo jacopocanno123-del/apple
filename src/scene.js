@@ -3,21 +3,33 @@ import { STRATI } from './data.js';
 const unit = (v) => Math.min(1, Math.max(0, v)), mix = (a, b, t) => a + (b - a) * t, BARRA = 64;
 
 /* La spina: 73 fotogrammi (public/spina). Scorrendo la leva è giù e la birra scende dal beccuccio, tornando indietro il bicchiere si svuota. */
+const N = 73, foto = []; let avviato = false, pronti = 0;
+export const versabile = () => pronti > N / 2; // c'è almeno un fotogramma su due
+export function caricaSpina() {
+  if (avviato) return; avviato = true; const dir = matchMedia('(max-width: 819px)').matches ? 'p' : 'g';
+  const ordine = [...new Set([0, ...[8, 4, 2, 1].flatMap((k) => Array.from({ length: N }, (_, i) => i).filter((i) => i % k === 0))])]; let j = 0; // prima uno ogni otto, poi quelli in mezzo
+  const prossimo = () => { const i = ordine[j++]; if (i == null) return; const f = new Image(); f.src = `./spina/${dir}/${String(i + 1).padStart(2, '0')}.webp`; f.decode().then(() => { foto[i] = f; if (++pronti === N) document.documentElement.classList.add('ready'); }, () => {}).then(prossimo); };
+  for (let k = 0; k < 6; k++) prossimo();
+}
+const vicino = (i) => { for (let d = 0; d < N; d++) { if (foto[i - d]) return foto[i - d]; if (foto[i + d]) return foto[i + d]; } };
+/* La leva è separata dallo sfondo (piastra + leva), così ruota in modo continuo e insieme al getto: scende quando la birra parte, risale quando si ferma.
+   Misure in millesimi del fotogramma da 1080: perno 539,276, inclinazione 18,3 gradi. */
+const pezzo = (n) => Object.assign(new Image(), { src: `./spina/${n}.webp` }), dolce = (v) => { v = unit(v); return v * v * (3 - 2 * v); }; let piastra, leva;
+const passo = (q) => (q < 0.14 ? (q / 0.14) * 6 : 6 + unit((q - 0.14) / 0.79) * (N - 7)); // l'inizio va più piano: si vede la leva che scende
+export const tiro = (q) => { const x = passo(q); return dolce(x / 4.5) * (1 - dolce((x - 51) / 6)); }; // 0 leva dritta, 1 leva giù
+function versa(ctx, q, x, y, lato, ferma) { // q da 0 (vuoto) a 1 (pieno), sfumando tra un fotogramma e l'altro
+  piastra ??= pezzo('piastra'); leva ??= pezzo('leva');
+  const p = passo(q), i = Math.floor(p), a = vicino(i), k = lato / 1080; if (!a) return; ctx.globalAlpha = 1; ctx.drawImage(a, x, y, lato, lato); if (p > i && foto[i] && foto[i + 1]) { ctx.globalAlpha = p - i; ctx.drawImage(foto[i + 1], x, y, lato, lato); ctx.globalAlpha = 1; }
+  if (!piastra.naturalWidth || !leva.naturalWidth) return;
+  ctx.drawImage(piastra, x + 390 * k, y, 260 * k, 262 * k); ctx.save(); ctx.translate(x + 539.3 * k, y + 276.2 * k); ctx.rotate((ferma ? 0 : tiro(q)) * -0.319); ctx.drawImage(leva, -49.3 * k, -252.2 * k, 100 * k, 238 * k); ctx.restore();
+}
 export function creaBirra(box) {
-  const N = 73, tela = box.querySelector('canvas'), marchio = box.querySelector('svg'), ctx = tela.getContext('2d'); let foto = null, arrivato = false, lato = 0;
-  const carica = () => {
-    if (foto) return; foto = []; const dir = matchMedia('(max-width: 819px)').matches ? 'p' : 'g';
-    const ordine = [...new Set([0, ...[8, 4, 2, 1].flatMap((k) => Array.from({ length: N }, (_, i) => i).filter((i) => i % k === 0))])]; let j = 0, pronti = 0; // prima uno ogni otto, poi quelli in mezzo
-    const prossimo = () => { const i = ordine[j++]; if (i == null) return; const f = new Image(); f.src = `./spina/${dir}/${String(i + 1).padStart(2, '0')}.webp`; f.decode().then(() => { foto[i] = f; arrivato = true; if (++pronti === N) document.documentElement.classList.add('ready'); }, () => {}).then(prossimo); };
-    for (let k = 0; k < 6; k++) prossimo();
-  };
-  const vicino = (i) => { for (let d = 0; d < N; d++) { if (foto?.[i - d]) return foto[i - d]; if (foto?.[i + d]) return foto[i + d]; } };
+  const tela = box.querySelector('canvas'), marchio = box.querySelector('svg'), ctx = tela.getContext('2d'); let lato = 0, visti = -1;
   return {
-    carica, nuovo: () => { const a = arrivato; arrivato = false; return a; },
-    misura(w, h, testo) { const m = w < 820; lato = m ? Math.min(Math.max(w, h * 0.55), h - BARRA - testo - 12) : h - BARRA; box.parentNode.style.setProperty('--fine', `${(BARRA + lato).toFixed(0)}px`); const px = Math.round(Math.min(m ? 760 : 1080, lato * Math.min(devicePixelRatio, 2))); if (tela.width !== px) tela.width = tela.height = px; box.style.setProperty('--lato', `${lato.toFixed(0)}px`); arrivato = true; },
-    disegna(q) {
-      const x = unit(q / 0.93) * (N - 1), i = Math.floor(x), a = vicino(i); if (!a) return; const s = tela.width; ctx.globalAlpha = 1; ctx.drawImage(a, 0, 0, s, s);
-      if (x > i && foto[i] && foto[i + 1]) { ctx.globalAlpha = x - i; ctx.drawImage(foto[i + 1], 0, 0, s, s); }
+    carica: caricaSpina, nuovo: () => visti !== pronti,
+    misura(w, h, testo) { const m = w < 820; lato = m ? Math.min(Math.max(w, h * 0.55), h - BARRA - testo - 12) : h - BARRA; box.parentNode.style.setProperty('--fine', `${(BARRA + lato).toFixed(0)}px`); const px = Math.round(Math.min(m ? 760 : 1080, lato * Math.min(devicePixelRatio, 2))); if (tela.width !== px) tela.width = tela.height = px; box.style.setProperty('--lato', `${lato.toFixed(0)}px`); visti = -1; },
+    disegna(q, ferma) {
+      visti = pronti; versa(ctx, q, 0, 0, tela.width, ferma);
       marchio.style.opacity = unit((q - 0.9) / 0.08) * 0.86;
     },
   };
@@ -39,6 +51,35 @@ export function creaPanino(box, lista) {
         img[i].style.transform = `translate(${(G.x - (w * k) / 2).toFixed(1)}px,${(G.base - su - h * k - (1 - e) * G.h * 1.05).toFixed(1)}px) rotate(${((1 - e) * (i % 2 ? -9 : 9)).toFixed(2)}deg) scale(${k.toFixed(4)})`;
         if (i) voci[i - 1].classList.toggle('on', t > 0.7);
       });
+    },
+  };
+}
+
+/* La home: le due metà dello schermo. t va da 0 (bicchiere vuoto, solo la base) a 1 (pieno, composto); apri solleva gli strati. */
+export function creaPorte(birra, burger) {
+  const tela = birra.querySelector('canvas'), marchio = birra.querySelector('svg'), ctx = tela.getContext('2d'), S = [...STRATI].reverse(); let B = null, P = null;
+  const img = S.map(([k, , w, h], i) => { const o = Object.assign(new Image(w, h), { alt: '', decoding: 'async', src: `./panini/s-${k}.webp` }); o.style.zIndex = i; burger.append(o); return o; });
+  const sotto = S.map((_, i) => S.slice(0, i).reduce((t, x) => t + x[3], 0)), ALTO = 1000, TUTTO = sotto.at(-1) + S.at(-1)[3];
+  return {
+    misura() {
+      const w = birra.clientWidth, h = birra.clientHeight, W = innerWidth, d = Math.min(devicePixelRatio, 2); // la tela è larga quanto lo schermo, così quando la metà si allarga lo sfondo c'è già
+      const lato = Math.min(h * 1.04, w * 2.6); B = { lato, d, W, y: h - lato * 0.985 }; tela.width = W * d; tela.height = h * d; tela.style.width = `${W}px`; tela.style.height = `${h}px`;
+      Object.assign(marchio.style, { width: `${lato * 0.29}px`, top: `${B.y + lato * 0.705}px` });
+      const bw = burger.clientWidth, bh = burger.clientHeight, lungo = bh / bw > 1.5; // nelle metà strette e alte il panino resta aperto, e riempie lo spazio
+      const k = Math.min((bw * (lungo ? 0.9 : 0.66)) / 1081, (bh * 0.9) / (ALTO * 1.12)), spazio = Math.max(0, bh * 0.93 / k - ALTO) / (TUTTO - ALTO); P = { h: bh, k, x: bw / 2, base: bh * 0.965, fermo: lungo ? Math.min(0.62, spazio) : 0, su: Math.min(lungo ? 0.8 : 0.1, spazio) };
+    },
+    birra(t, ferma) {
+      const { lato, d, W, y } = B, x = (W - lato) / 2; ctx.setTransform(d, 0, 0, d, 0, 0); ctx.globalAlpha = 1; ctx.clearRect(0, 0, W, tela.height);
+      versa(ctx, t, x, y, lato, ferma);
+      if (x > 0) { // schermi larghi: il tubo prosegue fino al bordo, a sinistra lo sfondo sfuma
+        const s = lato * 0.15, X = x + lato; for (let n = 0; X + n * s < W; n++) { ctx.save(); if (n % 2) ctx.translate(X + n * s - 1, 0); else { ctx.translate(X + (n + 1) * s - 1, 0); ctx.scale(-1, 1); } ctx.drawImage(tela, (X - s) * d, 0, s * d, tela.height, 0, 0, s + 1, tela.height / d); ctx.restore(); }
+        const g = ctx.createLinearGradient(x, 0, x + lato * 0.3, 0); g.addColorStop(0, '#000'); g.addColorStop(1, 'transparent'); ctx.globalCompositeOperation = 'destination-out'; ctx.fillStyle = g; ctx.fillRect(0, 0, x + lato * 0.3, tela.height); ctx.globalCompositeOperation = 'source-over';
+      }
+      marchio.style.opacity = unit((t - 0.9) / 0.08) * 0.86;
+    },
+    burger(t, apri) {
+      const o = mix(P.fermo, P.su, apri), { k } = P;
+      S.forEach(([, , w, h, z], i) => { const v = i ? unit((t - (i - 1) * 0.09) / 0.28) : 1, e = 1 - (1 - v) ** 3; img[i].style.transform = `translate(${(P.x - (w * k) / 2).toFixed(1)}px,${(P.base - (mix(z, sotto[i], o) + h) * k - (1 - e) * P.h * 1.1).toFixed(1)}px) rotate(${((1 - e) * (i % 2 ? -8 : 8)).toFixed(2)}deg) scale(${k.toFixed(4)})`; });
     },
   };
 }

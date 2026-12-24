@@ -25,3 +25,10 @@ export function menuHTML() {
   }).join('');
 }
 export const ldJSON = () => JSON.stringify({ '@context': 'https://schema.org', '@graph': Object.values(SEDI).map((s) => ({ '@type': 'BarOrPub', name: `La Birreria ${s.nome}`, telephone: s.num, email: s.mail, address: { '@type': 'PostalAddress', streetAddress: s.via, postalCode: s.cap.slice(0, 5), addressLocality: s.nome, addressCountry: 'IT' }, openingHours: 'Mo-Su 18:00-02:00', image: 'anteprima.jpg', servesCuisine: ['Hamburger', 'Pinsa', 'Cucina romagnola', 'Birra artigianale'], acceptsReservations: true, sameAs: [s.ig, s.fb] })) });
+
+// Le due righe della home, contate sulla carta: quante sono in ogni sede e da quale prezzo partono.
+export function daHTML(cosa) {
+  const di = (c) => (cosa === 'birra' ? menu[c].birre.filter((b) => SPINA.includes(b.g) && !b.no) : menu[c].food.filter((s) => /^Hamburger/.test(s.t)).flatMap((s) => s.v));
+  const prezzi = Object.keys(menu).flatMap(di).flatMap((x) => (x.p != null ? [x.p] : x.s.map((s) => s[1])));
+  return `<span>${Object.keys(menu).map((c) => `${di(c).length} a ${SEDI[c].nome}`).join(', ')}</span> <strong>da ${euro(Math.min(...prezzi))}</strong>`;
+}
