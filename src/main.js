@@ -15,13 +15,33 @@ const vai = (t) => { if (lenis) lenis.scrollTo(t, { duration: 1.1, offset: -72 }
 const bar = $('.bar'), apri = $('.apri'), nav = (o) => { bar.classList.toggle('open', o); apri.setAttribute('aria-expanded', o); apri.textContent = o ? 'Chiudi' : 'Menu'; };
 apri.onclick = () => nav(!bar.classList.contains('open')); addEventListener('keydown', (e) => e.key === 'Escape' && nav(false));
 document.addEventListener('click', (e) => {
-  const a = e.target.closest('a[href^="#"]'); if (!a) return; const t = $(a.getAttribute('href')); if (!t) return;
+  const a = e.target.closest('a[href^="#"]'); if (!a) return; const h = a.getAttribute('href').slice(1);
   e.preventDefault(); nav(false); if (a.dataset.sede) scegliSede(a.dataset.sede);
-  if (a.dataset.kind) { $('#cerca').value = ''; mostra({ k: a.dataset.kind, q: '', s: null }); }
-  vai(t); if (a.classList.contains('skip')) { t.tabIndex = -1; t.focus({ preventScroll: true }); }
+  if (h === 'main') { const m = $('main'); m.tabIndex = -1; return m.focus({ preventScroll: true }); }
+  if (VISTE.includes(h) && !(h === 'prenota' && !$('#prenota').hidden)) {
+    if (h === vista) return vai(0);
+    if (a.classList.contains('porta') && !calmo) { a.classList.add('presa'); return setTimeout(() => entra(h, true), 420); }
+    return entra(h, true);
+  }
+  vai($('#' + h));
 });
 
-/* ---------- menù: una sezione alla volta, oppure i risultati della ricerca ---------- */
+/* ---------- le viste: la home fa scegliere, ogni scelta ha il suo percorso ---------- */
+const VISTE = ['home', 'birra', 'hamburger', 'menu', 'prenota']; let vista = '';
+const TITOLI = { birra: 'Scegli la tua birra', hamburger: 'Scegli il tuo hamburger' };
+const daHash = () => { const h = location.hash.slice(1).replace('apertura-', ''); return VISTE.includes(h) ? h : 'home'; };
+function entra(v, nuova) {
+  vista = v; document.documentElement.dataset.vista = v; if (nuova) try { history.pushState(null, '', '#' + v); } catch { /* resta com'è */ }
+  $$('[data-in]').forEach((s) => (s.hidden = !s.dataset.in.split(' ').includes(v))); $$('.presa').forEach((p) => p.classList.remove('presa'));
+  $$('#nav a').forEach((a) => (a.getAttribute('href') === '#' + v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+  $('#titolo-carta').textContent = TITOLI[v] || 'Il menù'; $('#cerca').value = ''; mostra({ k: v === 'birra' ? 'bere' : 'cibo', q: '', s: null });
+  if (lenis) { lenis.resize(); lenis.scrollTo(0, { immediate: true, force: true }); } scrollTo(0, 0); misura();
+  if (nuova) { const m = $('main'); m.tabIndex = -1; m.focus({ preventScroll: true }); if (!calmo) m.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 350 }); }
+}
+addEventListener('popstate', () => entra(daHash())); history.scrollRestoration = 'manual';
+
+/* ---------- menù: una sezione alla volta, oppure i risultati della ricerca. Nei percorsi si vedono solo le sezioni della scelta ---------- */
+const SOLO = { birra: /-(birre-alla-spina|in-bottiglia-e-lattina|senza-glutine|analcoliche)$/, hamburger: /-hamburger[a-z-]*$/ };
 const st = { c: 'faenza', k: 'cibo', q: '', s: null };
 function mostra(n) {
   Object.assign(st, n); if (n.c || n.k) st.s = n.s ?? null;
@@ -31,44 +51,40 @@ function mostra(n) {
     const qui = c.dataset.c === st.c && c.dataset.k === st.k; c.hidden = !qui; if (c.dataset.c !== st.c) return;
     const ss = $$('.fogli section', c), aperta = q ? null : (qui && ss.find((s) => s.id === st.s)) || ss.find((s) => /-(hamburger|birre-alla-spina)$/.test(s.id)) || ss[0];
     ss.forEach((s) => { const t = $('h3', s).textContent.toLowerCase().includes(q); let k = 0; $$('li', s).forEach((l) => { const ok = !q || t || l.textContent.toLowerCase().includes(q); l.hidden = !ok; k += ok; }); s.hidden = q ? !k : s !== aperta; if (qui) tot += k; else altrove += k; });
-    $$('.salti button', c).forEach((b) => b.setAttribute('aria-pressed', b.dataset.sez === aperta?.id)); const barra = $('.salti', c), su = $('[aria-pressed=true]', barra); barra.hidden = !!q;
+    $$('.salti button', c).forEach((b) => { b.setAttribute('aria-pressed', b.dataset.sez === aperta?.id); b.hidden = !!SOLO[vista] && !SOLO[vista].test(b.dataset.sez); }); const barra = $('.salti', c), su = $('[aria-pressed=true]', barra); barra.hidden = !!q;
     if (qui && su) barra.scrollLeft = su.offsetLeft - (barra.clientWidth - su.offsetWidth) / 2;
   });
   $('.menu').classList.toggle('cercando', !!q);
   const v = $('#vuoto'); v.replaceChildren();
   if (q && !tot) { v.append(`Niente “${st.q.trim()}” qui. `); if (altrove) { const b = el('button', 'btn', `Guarda in ${st.k === 'cibo' ? 'Bere' : 'Mangiare'} (${altrove})`); b.type = 'button'; b.onclick = () => mostra({ k: st.k === 'cibo' ? 'bere' : 'cibo' }); v.append(b); } }
 }
-$$('[data-set]').forEach((b) => (b.onclick = () => mostra({ c: b.dataset.set }))); $$('button[data-kind]').forEach((b) => (b.onclick = () => mostra({ k: b.dataset.kind })));
+$$('[data-set]').forEach((b) => (b.onclick = () => { mostra({ c: b.dataset.set }); scegliSede(b.dataset.set); })); $$('button[data-kind]').forEach((b) => (b.onclick = () => mostra({ k: b.dataset.kind })));
 $$('[data-sez]').forEach((b) => (b.onclick = () => mostra({ s: b.dataset.sez }))); $('#cerca').oninput = (e) => mostra({ q: e.target.value });
 
 /* ---------- le due scene guidate dallo scroll ---------- */
-const birra = { el: $('#scena-birra'), ...creaBirra($('#scena-birra .vista')) }, burger = { el: $('#scena-burger'), ...creaPanino($('#scena-burger .vista'), $('.strati')) };
-const intro = $('.intro'), giu = el('p', 'giu'); intro.append(giu);
-let scene = [birra, burger], fineScene = 0, prenotaY = 1e9;
+const scene = [{ el: $('#scena-birra'), ...creaBirra($('#scena-birra .vista')) }, { el: $('#scena-burger'), ...creaPanino($('#scena-burger .vista'), $('.strati')) }];
+let prenotaY = 1e9, inizioDock = 0;
 function misura() {
-  for (const s of scene) { const p = $('.pin', s.el); s.a = s.el.getBoundingClientRect().top + scrollY; s.h = Math.max(1, s.el.offsetHeight - p.offsetHeight); s.misura(p.clientWidth, calmo ? Math.max(540, innerHeight) : p.clientHeight); s.visto = -1; }
-  const u = scene[1]; fineScene = u.a + u.h; prenotaY = $('.prenota').getBoundingClientRect().top + scrollY;
+  for (const s of scene) { if (s.el.hidden) continue; const p = $('.pin', s.el); s.a = s.el.getBoundingClientRect().top + scrollY; s.h = Math.max(1, s.el.offsetHeight - p.offsetHeight); const alti = calmo ? 250 : Math.max($('.intro', s.el).offsetHeight, $('.suo', s.el).offsetHeight) + 21; /* su telefono la figura finisce sempre sopra il testo */ s.misura(p.clientWidth, calmo ? Math.max(540, innerHeight) : p.clientHeight, alti); s.visto = -1; }
+  const qui = scene.find((s) => !s.el.hidden); inizioDock = qui ? qui.a + qui.h + innerHeight * 0.6 : innerHeight * (vista === 'menu' ? 0.2 : 0.7); // mai sopra le animazioni
+  prenotaY = $('#prenota').hidden ? 1e9 : $('#prenota').getBoundingClientRect().top + scrollY;
 }
 const mostraBlocco = (e, o) => { e.style.opacity = o; e.style.visibility = o > 0.01 ? '' : 'hidden'; };
+$('.ancora').onclick = () => { scene[0].auto = { da: performance.now(), y: scrollY }; };
 function giro(now) {
   lenis?.raf(now); const y = scrollY, H = innerHeight;
-  scene.forEach((s, i) => {
-    if (y > s.a - 2.5 * H) s.carica();
-    if (y < s.a - H * 1.1 || y > s.a + s.h + H * 1.1) return;
+  for (const s of scene) {
+    if (s.el.hidden) { s.q = s.auto = null; continue; } s.carica(); if (y > s.a + s.h + H * 1.1) continue;
     const q = calmo ? 1 : unit((y - s.a) / s.h); s.q = s.q == null || Math.abs(q - s.q) < 0.0004 ? q : s.q + (q - s.q) * 0.25; // un filo di inerzia, anche col dito
-    if (s.q !== s.visto || s.nuovo?.()) { s.visto = s.q; s.disegna(s.q); if (!i && !calmo) { mostraBlocco(intro, unit((0.34 - s.q) / 0.1)); mostraBlocco($('.suo', s.el), unit((s.q - 0.46) / 0.1)); giu.style.opacity = unit(1 - s.q * 25); } }
-  });
-  $('.dock').classList.toggle('on', y > H * 0.7 && y < prenotaY - H * 0.8);
+    if (s.auto) { // "Ne voglio un'altra": il bicchiere si svuota e si riempie da solo, finché non si scorre
+      const t = now - s.auto.da; if (t < 4600 && Math.abs(y - s.auto.y) < 30) { s.disegna(t < 600 ? 1 - Math.max(0, t) / 600 : unit((t - 600) / 4000)); continue; }
+      s.q = t < 4600 ? unit((t - 600) / 4000) : q; s.auto = null; s.visto = -1;
+    }
+    if (s.q !== s.visto || s.nuovo?.()) { s.visto = s.q; s.disegna(s.q); if (!calmo) { mostraBlocco($('.intro', s.el), unit((0.34 - s.q) / 0.1)); mostraBlocco($('.suo', s.el), unit((s.q - 0.46) / 0.1)); $('.giu', s.el).style.opacity = unit(1 - s.q * 25); } }
+  }
+  $('.dock').classList.toggle('on', vista !== 'prenota' && y > inizioDock && y < prenotaY - H * 0.8);
   requestAnimationFrame(giro);
 }
-function apriCon(quale, sposta) {
-  scene = quale === 'birra' ? [birra, burger] : [burger, birra]; $('.scene').append(scene[0].el, scene[1].el);
-  $$('.suo').forEach((e) => e.removeAttribute('style')); $('.testo', scene[0].el).prepend(intro); giu.textContent = quale === 'birra' ? 'Scorri e versa la birra ↓' : 'Scorri e componi l’hamburger ↓';
-  $$('[data-ap]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.ap === quale));
-  if (sposta) { if (lenis) lenis.scrollTo(0, { immediate: true }); else scrollTo(0, 0); } misura(); lenis?.resize();
-}
-$$('[data-ap]').forEach((b) => (b.onclick = () => { try { history.replaceState(null, '', '#apertura-' + b.dataset.ap); } catch { /* resta com'è */ } apriCon(b.dataset.ap, true); }));
-const daHash = () => location.hash.match(/^#apertura-(birra|hamburger)$/)?.[1]; addEventListener('hashchange', () => { const q = daHash(); if (q) apriCon(q, true); });
 
 /* ---------- prenotazione ---------- */
 const pren = { sede: 'faenza', n: 2, g: null, o: null };
@@ -101,5 +117,7 @@ aggiorna();
 $('.sconto').onclick = () => premio(() => aggiorna());
 
 /* ---------- si parte ---------- */
-mostra({}); apriCon(daHash() || 'birra'); requestAnimationFrame(giro);
+entra(daHash()); requestAnimationFrame(giro);
+const prepara = () => scene.forEach((s) => s.carica()); // dalla home si preparano già i due percorsi
+if (document.readyState === 'complete') prepara(); else addEventListener('load', prepara);
 new ResizeObserver(misura).observe($('main')); addEventListener('resize', misura); document.fonts?.ready.then(misura);

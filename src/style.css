@@ -23,12 +23,25 @@ h1, h2 { font-weight: 650; line-height: 1.04; letter-spacing: -.035em; text-wrap
 .bar .logo { margin-right: auto; width: 148px; } .bar nav { display: flex; gap: inherit; } .bar nav a { padding: .7rem 0; font-weight: 550; text-decoration: none; } .bar nav a:hover { color: var(--birra); } .bar .btn { min-height: 44px; }
 .apri { display: none; min-height: 44px; padding: 0 .2rem; border: 0; background: none; font-weight: 600; }
 
+/* la scelta */
+.scelta { height: max(100svh, 620px); padding: calc(64px + 3.4svh) var(--pad) 3.4svh; display: flex; flex-direction: column; gap: 3.2svh; } .domanda { display: grid; gap: .6rem; } .domanda p { color: var(--grigio); font-size: 1.1em; }
+.porte { flex: 1; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr); grid-template-columns: 1fr 1fr; gap: clamp(.8rem, 1.6vw, 1.6rem); }
+.porta { position: relative; overflow: hidden; border-radius: 22px; background: var(--piano); text-decoration: none; transition: transform .45s var(--out), opacity .3s, box-shadow .2s; box-shadow: inset 0 0 0 1px var(--linea); } .porta::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 2px var(--birra); opacity: 0; transition: opacity .2s; }
+.porta { display: grid; grid-template-rows: minmax(0, 1fr) auto; } .porta img { width: 100%; height: 100%; min-height: 0; object-fit: contain; transition: transform .7s var(--out); } .p-birra { background: #0f0f0e; } .p-birra img { object-fit: cover; object-position: 50% 60%; mask: linear-gradient(#000 88%, transparent); } .p-burger img { padding: 7% 9% 3%; }
+.porta span { display: grid; gap: .35rem; padding: .9rem clamp(1.1rem, 2.2vw, 2rem) clamp(1.1rem, 2vw, 1.8rem); } .porta b { font-size: clamp(1.7rem, 3.1vw, 3.1rem); font-weight: 650; letter-spacing: -.035em; line-height: 1; } .porta b { white-space: nowrap; } .porta b::after { content: ' →'; color: var(--birra); } .porta i { font-style: normal; color: var(--grigio); line-height: 1.35; }
+.porta:focus-visible { outline-offset: 4px; border-radius: 22px; } .porte:has(.presa) .porta:not(.presa) { opacity: 0; } .porta.presa { transform: scale(1.03); } .porta.presa::after { opacity: 1; } .porta.presa img { transform: scale(1.12); }
+@media (hover: hover) { .porta:hover::after { opacity: 1; } .porta:hover img { transform: scale(1.05); } }
+.torna { color: var(--grigio); text-decoration: none; padding: .6rem 0; } .torna:hover { color: var(--bianco); } #nav [aria-current] { color: var(--birra); }
+
+/* da un percorso all'altro */
+.altro { display: flex; align-items: center; justify-content: center; gap: clamp(1.2rem, 4vw, 3.5rem); padding: clamp(2.4rem, 5vw, 4rem) var(--pad); text-decoration: none; } .altro img { width: auto; height: clamp(120px, 16vw, 210px); transition: transform .5s var(--out); } .altro:hover img { transform: scale(1.05); } .altro span { color: var(--birra); font-weight: 600; font-size: 1.1em; } .altro b { display: block; color: var(--bianco); font-size: clamp(1.7rem, 3.4vw, 3rem); font-weight: 650; letter-spacing: -.035em; line-height: 1.1; margin-bottom: .4rem; }
+
 /* le due scene */
 .scena { position: relative; height: 340svh; } .pin { position: sticky; top: 0; height: 100svh; min-height: 540px; overflow: clip; }
 .vista { position: absolute; inset: 0; } .vista canvas, .marchio { position: absolute; right: 0; top: 64px; width: var(--lato); height: var(--lato); } .vista canvas { mask: linear-gradient(90deg, transparent, #000 22%), linear-gradient(transparent, #000 6%, #000 94%, transparent); mask-composite: intersect; }
 .marchio { width: calc(var(--lato) * .29); height: auto; right: calc(var(--lato) * .355); top: calc(64px + var(--lato) * .705); transform: translateY(-50%) rotate(-90deg); fill: #150c03; opacity: 0; }
 .torre img { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; will-change: transform; }
-.testo { position: absolute; z-index: 30; inset: 64px auto 0 var(--pad); width: min(42vw, 40rem); display: grid; align-items: center; pointer-events: none; } .testo > * { grid-area: 1 / 1; display: grid; gap: 1.3rem; justify-items: start; } .testo a { pointer-events: auto; } .testo p { font-size: 1.12em; color: var(--grigio); }
+.testo { position: absolute; z-index: 30; inset: 64px auto 0 var(--pad); width: min(42vw, 40rem); display: grid; align-items: center; pointer-events: none; } .testo > * { grid-area: 1 / 1; display: grid; gap: 1.3rem; justify-items: start; } .testo :is(a, button) { pointer-events: auto; } .testo p { font-size: 1.12em; color: var(--grigio); }
 .testo .giu { font-size: 1rem; color: var(--birra); font-weight: 600; }
 .strati { display: grid; gap: .1rem; font-size: clamp(1.05rem, 1.5vw, 1.35rem); font-weight: 550; } .strati li { color: #8d867b; transition: color .3s; } .strati .on { color: var(--bianco); }
 .testo .prezzo b { font-size: 1.7em; font-weight: 650; letter-spacing: -.02em; color: var(--bianco); margin-right: .2em; }
@@ -42,11 +55,12 @@ h1, h2 { font-weight: 650; line-height: 1.04; letter-spacing: -.035em; text-wrap
 .fogli h4 { font-size: 1.05em; font-weight: 650; line-height: 1.3; } .fogli li p { font-size: .95em; line-height: 1.42; color: var(--grigio); } .fogli li b { text-align: right; white-space: nowrap; font-weight: 600; font-variant-numeric: tabular-nums; } .fogli i { font-style: normal; font-weight: 450; color: var(--grigio); margin-right: .3em; } .al { display: block; margin-top: .2rem; font-size: 13px; color: var(--grigio); } .no { opacity: .6; } .nota { font-size: .92em; color: var(--grigio); margin: .9rem 0; max-width: 46rem; }
 em { font-style: normal; font-size: .76em; font-weight: 600; color: var(--birra); white-space: nowrap; } .v { color: #a9c98a; }
 .foto { width: 104px; } .bic { position: relative; display: block; width: 60px; margin: 0 auto; } .marca { position: absolute; left: 50%; top: 41%; width: 42px; margin-left: -21px; aspect-ratio: 1; object-fit: cover; border-radius: 50%; }
-#vuoto, .avviso { padding: 0 var(--pad); } #vuoto:not(:empty) { padding-top: 2rem; } .avviso { max-width: 58rem; margin-top: 1.6rem; font-size: .92em; color: var(--grigio); }
+html:is([data-vista=birra], [data-vista=hamburger]) :is(.tipo, .cerca) { display: none; } [data-vista=menu] .tutto { display: none; } .tutto { margin-top: 1.6rem; } .tutto a { display: inline-block; padding: .6rem 0; font-weight: 600; text-underline-offset: .25em; text-decoration-color: var(--birra); } [data-vista=menu] .menu, [data-vista=prenota] .prenota { padding-top: calc(64px + 3rem); } #main:focus { outline: none; }
+#vuoto, .avviso, .tutto { padding: 0 var(--pad); } #vuoto:not(:empty) { padding-top: 2rem; } .avviso { max-width: 58rem; margin-top: 1.6rem; font-size: .92em; color: var(--grigio); }
 
 /* il locale e le sedi */
-.casa { padding: clamp(4rem, 8vw, 7rem) var(--pad) clamp(3rem, 6vw, 5rem); display: grid; grid-template-columns: 1.25fr 1fr; gap: clamp(1.6rem, 5vw, 5rem); align-items: center; } .casa img, .sedi img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 14px; } .casa div { display: grid; gap: 1.1rem; } .casa p { color: var(--grigio); max-width: 32em; }
-.sedi { padding: 0 var(--pad) clamp(4rem, 8vw, 7rem); display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 5vw, 5rem); } .sedi article { display: flex; flex-direction: column; align-items: flex-start; gap: .7rem; } .sedi img { margin-bottom: .6rem; } .sedi h2 { font-size: clamp(1.8rem, 3vw, 2.6rem); } .sedi p { color: var(--grigio); } .sedi address, .sedi .ore { font-weight: 600; color: var(--bianco); } .sedi ul { display: flex; flex-wrap: wrap; gap: 0 1.3rem; margin-bottom: auto; } .sedi li a { display: inline-block; padding: .6rem 0; text-underline-offset: .25em; text-decoration-color: var(--bordo); } .sedi .btn { margin-top: .4rem; }
+.casa { padding: clamp(4rem, 8vw, 7rem) var(--pad) 0; display: grid; grid-template-columns: 1.25fr 1fr; gap: clamp(1.6rem, 5vw, 5rem); align-items: center; } .casa img, .sedi img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 14px; } .casa div { display: grid; gap: 1.1rem; } .casa p { color: var(--grigio); max-width: 32em; }
+.sedi { padding: clamp(3rem, 6vw, 5rem) var(--pad) clamp(4rem, 8vw, 7rem); display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 5vw, 5rem); } .sedi article { display: flex; flex-direction: column; align-items: flex-start; gap: .7rem; } .sedi img { margin-bottom: .6rem; } .sedi h2 { font-size: clamp(1.8rem, 3vw, 2.6rem); } .sedi p { color: var(--grigio); } .sedi address, .sedi .ore { font-weight: 600; color: var(--bianco); } .sedi ul { display: flex; flex-wrap: wrap; gap: 0 1.3rem; margin-bottom: auto; } .sedi li a { display: inline-block; padding: .6rem 0; text-underline-offset: .25em; text-decoration-color: var(--bordo); } .sedi .btn { margin-top: .4rem; }
 
 /* prenota */
 .prenota { background: var(--piano); padding: clamp(4rem, 8vw, 7rem) var(--pad); display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 5rem); align-items: start; } form { display: grid; gap: 1.6rem; }
@@ -58,20 +72,27 @@ legend, .solo-faenza label { font-weight: 600; padding: 0; } legend { margin-bot
 .sconto { display: flex; align-items: center; gap: 1rem; padding: .8rem 1rem; border: 0; border-radius: 12px; background: var(--velo); text-align: left; line-height: 1.3; } .sconto:hover { background: #35322e; } .sconto img { width: 30px; } .sconto b { display: block; color: var(--birra); }
 .premio { width: min(26rem, calc(100vw - 2rem)); padding: 2rem; border: 0; border-radius: 20px; background: var(--piano); color: inherit; text-align: center; } .premio[open] { display: grid; gap: .8rem; } .premio::backdrop { background: rgb(0 0 0 / .8); } .premio h2 { font-size: 1.7rem; } .cento { font-size: 5rem; font-weight: 650; line-height: 1; letter-spacing: -.05em; color: var(--birra); } .codice { font-size: 1.5rem; font-weight: 650; padding: .7rem; border-radius: 12px; background: var(--velo); user-select: all; }
 
-footer { padding: 2.6rem var(--pad) 3rem; display: grid; gap: .8rem; font-size: .93em; color: var(--grigio); } footer .logo { width: 180px; color: var(--bianco); margin-bottom: .6rem; } .apre { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; margin-top: 1rem; }
+footer { padding: 2.6rem var(--pad) 3rem; display: grid; gap: .8rem; font-size: .93em; color: var(--grigio); } footer .logo { width: 180px; color: var(--bianco); margin-bottom: .6rem; }
 .dock { display: none; }
 
 @media (max-width: 819px) {
   .bar .btn { display: none; } .apri { display: block; } .bar nav { position: fixed; inset: 0; height: 100svh; z-index: -1; flex-direction: column; justify-content: center; gap: .3rem; padding: var(--pad); background: var(--nero); font-size: 2rem; letter-spacing: -.03em; visibility: hidden; opacity: 0; transition: opacity .2s, visibility .2s; } .open nav { visibility: visible; opacity: 1; }
   .scena { height: 300svh; } .vista canvas { right: calc(50% - var(--lato) / 2); } .marchio { right: calc(50% - var(--lato) * .145); }
-  .testo { inset: auto var(--pad) 1.3rem; width: auto; align-items: end; } .testo > * { gap: .8rem; } .testo p { font-size: 1em; } .suo { padding-bottom: 5rem; } .intro .btn { flex: 1 1 auto; padding: .6em 1em; }
-  .strati { display: flex; flex-wrap: wrap; gap: 0 .9rem; font-size: 1rem; line-height: 1.45; } #scena-burger .suo .acts { display: none; }
+  .testo { inset: auto var(--pad) 1.3rem; width: auto; align-items: end; } .testo > * { gap: .8rem; } .testo p { font-size: 1em; } 
+  .strati { display: flex; flex-wrap: wrap; gap: 0 .9rem; font-size: 1rem; line-height: 1.45; } .suo .btn { padding: .6em 1.05em; }
   .salti { flex-wrap: nowrap; overflow-x: auto; margin: 1rem 0 .6rem; padding: 0 var(--pad); scrollbar-width: none; } .salti button { margin: 0; } .fogli ul { grid-template-columns: 1fr; } .fogli .con { grid-template-columns: 84px minmax(0, 1fr); gap: .3rem .9rem; } .fogli .con > :first-child { grid-row: span 2; } .fogli .con b { text-align: left; } .fogli .con b:has(i) { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 0 .8rem; font-size: .95em; } .con b br { display: none; } .foto { width: 84px; } .cerca { flex: 1 1 100%; }
   .casa, .sedi, .prenota { grid-template-columns: minmax(0, 1fr); } .solo-faenza { grid-template-columns: 1fr; } .conto { position: static; } footer { padding-bottom: 6rem; }
   .dock { position: fixed; z-index: 35; inset: auto var(--pad) calc(.8rem + env(safe-area-inset-bottom)); display: flex; gap: .5rem; transform: translateY(180%); visibility: hidden; transition: transform .4s var(--out), visibility .4s; } .dock.on { transform: none; visibility: visible; } .dock .btn { flex: 1; box-shadow: 0 6px 24px rgb(0 0 0 / .6); }
 }
 
+/* telefoni in verticale: un riquadro sopra l'altro, testo a sinistra e immagine a destra, ognuno nella sua colonna */
+@media (max-width: 599px) {
+  .porte { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); } .porta { grid-template: minmax(0, 1fr) / 49% 51%; } .porta span { grid-area: 1 / 1; align-self: end; padding-right: 0; } .porta img { grid-area: 1 / 2; } .p-birra img { object-position: 50% 100%; mask: linear-gradient(90deg, transparent, #000 25%); } .p-burger img { padding: 6% 9% 6% 2%; } .porta b { font-size: 1.42rem; }
+}
+
 /* chi ha chiesto meno movimento vede le scene già finite */
-.calmo .scena { height: auto; } .calmo .pin { position: relative; } .calmo .giu { display: none; } .calmo #scena-birra .testo, .calmo #scena-burger .testo { align-content: center; gap: 2.4rem; } .calmo .testo > * { grid-area: auto; }
+.calmo .scena { height: auto; } .calmo .pin { position: relative; } .calmo :is(.giu, .ancora) { display: none; } .calmo #scena-birra .testo, .calmo #scena-burger .testo { align-content: center; gap: 2.4rem; } .calmo .testo > * { grid-area: auto; }
 @media (max-width: 819px) { .calmo .pin { height: auto; } .calmo .testo { position: relative; inset: auto; padding: calc(var(--fine, 60svh) + 1.2rem) var(--pad) 1.5rem; } .calmo .suo { padding-bottom: 0; } .calmo .vista { height: 100svh; } .calmo .testo { width: 100%; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+/* sugli schermi larghi la spina si vede intera, dalla leva alla base del bicchiere */
+@media (min-width: 600px) and (min-aspect-ratio: 1/1) { .p-birra img { width: auto; max-width: none; aspect-ratio: 1; justify-self: end; mask: linear-gradient(90deg, transparent, #000 25%); } }

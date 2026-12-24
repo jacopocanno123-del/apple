@@ -17,9 +17,14 @@ Bozza del nuovo sito. Vite e Lenis, nessun framework.
 - Verificare i diritti delle foto: alcune portano la firma del fotografo.
 - Informativa privacy, dominio, e togliere `noindex` da `index.html`.
 
-## Due aperture
+## Il percorso
 
-Il sito si apre con la birra che si versa oppure con l'hamburger che si compone: le due scene si scambiano di posto. Link diretti: `#apertura-birra` e `#apertura-hamburger`. L'interruttore nel piè di pagina (`.apre`) serve solo per far scegliere il locale: va tolto quando la scelta è fatta.
+1. Home: "Cosa ti va stasera?", Birra o Hamburger.
+2. `#birra` o `#hamburger`: l'animazione guidata dallo scroll, poi solo la lista di quella scelta. "Ne voglio un'altra" riempie il bicchiere da solo.
+3. L'abbinamento ("E da mangiare?", "E da bere?") porta all'altro percorso.
+4. Prenotazione. `#menu` è il menù completo, `#prenota` la prenotazione diretta.
+
+Ogni sezione di `index.html` dichiara in `data-in` in quali viste compare.
 
 ## Immagini create con l'IA
 

@@ -14,7 +14,7 @@ export function creaBirra(box) {
   const vicino = (i) => { for (let d = 0; d < N; d++) { if (foto?.[i - d]) return foto[i - d]; if (foto?.[i + d]) return foto[i + d]; } };
   return {
     carica, nuovo: () => { const a = arrivato; arrivato = false; return a; },
-    misura(w, h) { const m = w < 820; lato = m ? Math.min(Math.max(w, h * 0.55), h - BARRA - 250) : h - BARRA; box.parentNode.style.setProperty('--fine', `${(BARRA + lato).toFixed(0)}px`); const px = Math.round(Math.min(m ? 760 : 1080, lato * Math.min(devicePixelRatio, 2))); if (tela.width !== px) tela.width = tela.height = px; box.style.setProperty('--lato', `${lato.toFixed(0)}px`); arrivato = true; },
+    misura(w, h, testo) { const m = w < 820; lato = m ? Math.min(Math.max(w, h * 0.55), h - BARRA - testo - 12) : h - BARRA; box.parentNode.style.setProperty('--fine', `${(BARRA + lato).toFixed(0)}px`); const px = Math.round(Math.min(m ? 760 : 1080, lato * Math.min(devicePixelRatio, 2))); if (tela.width !== px) tela.width = tela.height = px; box.style.setProperty('--lato', `${lato.toFixed(0)}px`); arrivato = true; },
     disegna(q) {
       const x = unit(q / 0.93) * (N - 1), i = Math.floor(x), a = vicino(i); if (!a) return; const s = tela.width; ctx.globalAlpha = 1; ctx.drawImage(a, 0, 0, s, s);
       if (x > i && foto[i] && foto[i + 1]) { ctx.globalAlpha = x - i; ctx.drawImage(foto[i + 1], 0, 0, s, s); }
@@ -31,7 +31,7 @@ export function creaPanino(box, lista) {
   const sotto = S.map((_, i) => S.slice(0, i).reduce((t, x) => t + x[3], 0));
   return {
     carica() { if (fatto) return; fatto = true; S.forEach(([k], i) => (img[i].src = `./panini/s-${k}.webp`)); },
-    misura(w, h) { const m = w < 820, spazio = m ? Math.max(h * 0.55, h - BARRA - 330) : h - BARRA; G = { h, w: Math.min(m ? w * 0.74 : w * 0.4, spazio * 0.72), x: m ? w / 2 : w * 0.71, base: BARRA + spazio * (m ? 0.97 : 0.93) }; box.parentNode.style.setProperty('--fine', `${(BARRA + spazio).toFixed(0)}px`); },
+    misura(w, h, testo) { const m = w < 820, spazio = m ? h - BARRA - testo - 28 : h - BARRA; G = { h, w: Math.min(m ? w * 0.74 : w * 0.4, spazio * (m ? 0.9 : 0.72)), x: m ? w / 2 : w * 0.71, base: BARRA + spazio * (m ? 1 : 0.93) }; box.parentNode.style.setProperty('--fine', `${(BARRA + spazio).toFixed(0)}px`); },
     disegna(q) {
       const aria = 0.16 * (1 - unit((q - 0.86) / 0.1)); // all'ultimo il panino si chiude
       S.forEach(([, , w, h, z], i) => {
