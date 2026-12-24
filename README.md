@@ -44,4 +44,4 @@ Nero, bianco caldo e un solo accento, il colore della birra. I colori stanno in 
 
 ## Link pubblico con GitHub Pages
 
-`npm run pagine` prepara il sito in `docs/`. In GitHub: Settings, Pages, "Deploy from a branch", ramo `claude/lucid-ritchie-xiqv55`, cartella `/docs`. Dopo ogni modifica va rilanciato il comando e va fatto il push di `docs/`.
+`npm run pagine` prepara il sito in `docs/`. In GitHub: Settings, Pages, "Deploy from a branch", ramo `claude/lucid-ritchie-xiqv55`, cartella `/ (root)`: `index.html` porta da solo a `docs/`. Dopo ogni modifica va rilanciato il comando e va fatto il push di `docs/`.
