@@ -26,7 +26,7 @@ const livello = (p) => { const k = LIVELLO.findIndex(([i]) => i > p), [a, x] = L
 function timbro(lato, colore) {
   const h = Math.max(2, Math.round(lato * 0.29)), chiave = h + colore; if (timbri.has(chiave)) return timbri.get(chiave);
   if (timbri.size > 7) timbri.clear();
-  const c = document.createElement('canvas'), x = c.getContext('2d'), k = h / 402; c.height = h; c.width = Math.ceil(100 * k); x.translate(0, h); x.rotate(-Math.PI / 2); x.scale(k, k); x.translate(-17, -10); x.fillStyle = colore; x.fill(new Path2D(document.querySelector('#logo path').getAttribute('d')), 'evenodd'); timbri.set(chiave, c); return c;
+  const c = document.createElement('canvas'), x = c.getContext('2d'), k = h / 402; c.height = h; c.width = Math.ceil(100 * k); x.translate(c.width, 0); x.rotate(Math.PI / 2); x.scale(k, k); x.translate(-17, -10); x.fillStyle = colore; x.fill(new Path2D(document.querySelector('#logo path').getAttribute('d')), 'evenodd'); timbri.set(chiave, c); return c;
 }
 /* La leva è separata dallo sfondo (piastra + leva), così ruota in modo continuo e insieme al getto: scende quando la birra parte, risale quando si ferma.
    Misure in millesimi del fotogramma da 1080: perno 539,276, inclinazione 18,3 gradi. */
