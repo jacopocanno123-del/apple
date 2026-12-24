@@ -21,8 +21,8 @@ document.addEventListener('click', (e) => {
   if (h === 'main') { const m = $('main'); m.tabIndex = -1; return m.focus({ preventScroll: true }); }
   if (VISTE.includes(h) && !(h === 'prenota' && !$('#prenota').hidden)) {
     if (h === vista) return vai(0);
-    if (a.classList.contains('porta') && !calmo) { a.classList.add('presa'); a.parentNode.classList.add(a.classList[1]); return setTimeout(() => entra(h, true), 560); }
-    return entra(h, true);
+    document.documentElement.style.setProperty('--da', !a.classList.contains('porta') ? '50%' : h === 'birra' ? '25%' : '75%');
+    return passa(h);
   }
   vai($('#' + h));
 });
@@ -42,12 +42,15 @@ function disegnaHome(now) {
 /* ---------- il racconto della home: tre foto e una parola che gira ---------- */
 const storia = { el: $('.storia'), foto: $$('.scatti picture'), img: $$('.scatti img'), parole: $$('.ruota span'), righe: $$('.righe p'), tacche: $$('.tacche i'), a: 0, h: 1, q: null };
 const morbido = (v) => { v = unit(v); return v * v * (3 - 2 * v); };
+let morbo = 1; // quanto ci si avvicina allo scroll in questo fotogramma: stesso effetto a 60 e a 120 Hz
+const insegui = (da, a) => (da == null || Math.abs(a - da) < 0.0003 ? a : da + (a - da) * morbo);
 function racconta(y, H) {
+  if (vista === 'home' && !calmo) { const p = unit(y / H), e = $('.scelta'); if (p !== storia.p) { storia.p = p; e.style.transform = p ? `scale(${(1 - 0.07 * p).toFixed(4)})` : ''; e.style.opacity = p ? (1 - 0.65 * p).toFixed(3) : ''; } } // la scelta arretra mentre il racconto le sale sopra
   if (vista !== 'home' || calmo || y < storia.a - H * 1.1 || y > storia.a + storia.h + H * 1.1) return;
-  const q = (y - storia.a) / storia.h; storia.q = storia.q == null || Math.abs(q - storia.q) < 0.0004 ? q : storia.q + (q - storia.q) * 0.2; if (storia.q === storia.visto) return; storia.visto = storia.q; const x = storia.q * 3;
+  const q = (y - storia.a) / storia.h; storia.q = insegui(storia.q, q); if (storia.q === storia.visto) return; storia.visto = storia.q; const x = storia.q * 3;
   for (let i = 0; i < 3; i++) {
     const entra = i ? morbido((x - i + 0.28) / 0.5) : 1, esce = i < 2 ? morbido((x - i - 0.72) / 0.5) : 0; // la foto dopo sale come un sipario, quella prima arretra
-    storia.foto[i].style.clipPath = `inset(${((1 - entra) * 100).toFixed(2)}% 0 0 0)`; storia.foto[i].style.visibility = entra > 0 && esce < 1 ? '' : 'hidden'; storia.img[i].style.transform = `translateY(${((1 - entra) * 18 - esce * 12).toFixed(2)}%) scale(${(1.22 - 0.16 * unit((x - i + 0.6) / 1.6)).toFixed(4)})`;
+    storia.foto[i].style.transform = `translate3d(0,${((1 - entra) * 100).toFixed(2)}%,0)`; storia.foto[i].style.visibility = entra > 0 && esce < 1 ? '' : 'hidden'; storia.img[i].style.transform = `translate3d(0,${((1 - entra) * -82 - esce * 12).toFixed(2)}%,0) scale(${(1.22 - 0.16 * unit((x - i + 0.6) / 1.6)).toFixed(4)})`;
     storia.parole[i].style.transform = `translateY(${((1 - entra) * 115 - esce * 125).toFixed(1)}%)`; const o = Math.min(i ? unit((entra - 0.55) / 0.45) : 1, unit(1 - esce / 0.45)); storia.righe[i].style.opacity = o; storia.righe[i].style.transform = `translateY(${((1 - entra) * 24 - esce * 24).toFixed(1)}px)`;
     storia.tacche[i].style.setProperty('--v', unit(x - i).toFixed(3));
   }
@@ -59,12 +62,14 @@ const TITOLI = { birra: 'Scegli la tua birra', hamburger: 'Scegli il tuo hamburg
 const daHash = () => { const h = location.hash.slice(1).replace('apertura-', ''); return VISTE.includes(h) ? h : 'home'; };
 function entra(v, nuova) {
   vista = v; document.documentElement.dataset.vista = v; if (nuova) try { history.pushState(null, '', '#' + v); } catch { /* resta com'è */ }
-  $$('[data-in]').forEach((s) => (s.hidden = !s.dataset.in.split(' ').includes(v))); $$('.presa').forEach((p) => { p.classList.remove('presa'); p.parentNode.className = 'porte'; }); home.da = null;
+  $$('[data-in]').forEach((s) => (s.hidden = !s.dataset.in.split(' ').includes(v))); home.da = null;
   $$('#nav a').forEach((a) => (a.getAttribute('href') === '#' + v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
   $('#titolo-carta').textContent = TITOLI[v] || 'Il menù'; $('#cerca').value = ''; mostra({ k: v === 'birra' ? 'bere' : 'cibo', q: '', s: null });
   if (lenis) { lenis.resize(); lenis.scrollTo(0, { immediate: true, force: true }); } scrollTo(0, 0); misura();
-  if (nuova) { const m = $('main'); m.tabIndex = -1; m.focus({ preventScroll: true }); if (!calmo) m.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 350 }); }
+  if (nuova) { const m = $('main'); m.tabIndex = -1; m.focus({ preventScroll: true }); if (!calmo && !document.startViewTransition) m.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 350 }); }
 }
+// il passaggio tra una vista e l'altra: la scelta si avvicina e lascia il posto alla scena, senza scatti
+function passa(v) { if (calmo || !document.startViewTransition) return entra(v, true); const t = document.startViewTransition(() => entra(v, true)); t.ready.catch(() => {}); t.finished.catch(() => {}); }
 addEventListener('popstate', () => entra(daHash())); history.scrollRestoration = 'manual';
 
 /* ---------- menù: una sezione alla volta, oppure i risultati della ricerca. Nei percorsi si vedono solo le sezioni della scelta ---------- */
@@ -92,23 +97,26 @@ $$('[data-sez]').forEach((b) => (b.onclick = () => mostra({ s: b.dataset.sez }))
 const scene = [{ el: $('#scena-birra'), ...creaBirra($('#scena-birra .vista')) }, { el: $('#scena-burger'), ...creaPanino($('#scena-burger .vista'), $('.strati')) }];
 let prenotaY = 1e9, inizioDock = 0;
 function misura() {
-  if (vista === 'home') { porte.misura(); home.fatto = ''; storia.a = storia.el.getBoundingClientRect().top + scrollY; storia.h = Math.max(1, storia.el.offsetHeight - innerHeight); storia.visto = null; }
+  if (vista === 'home') { porte.misura(); home.fatto = ''; storia.a = storia.el.getBoundingClientRect().top + scrollY; storia.h = Math.max(1, storia.el.offsetHeight - $('.palco').offsetHeight); storia.visto = null; }
   for (const s of scene) { if (s.el.hidden) continue; const p = $('.pin', s.el); s.a = s.el.getBoundingClientRect().top + scrollY; s.h = Math.max(1, s.el.offsetHeight - p.offsetHeight); const alti = calmo ? 250 : Math.max($('.intro', s.el).offsetHeight, $('.suo', s.el).offsetHeight) + 21; /* su telefono la figura finisce sempre sopra il testo */ s.misura(p.clientWidth, calmo ? Math.max(540, innerHeight) : p.clientHeight, alti); s.visto = -1; }
   const qui = scene.find((s) => !s.el.hidden); inizioDock = qui ? qui.a + qui.h + innerHeight * 0.6 : vista === 'home' ? storia.a + (calmo ? 0 : storia.h + innerHeight * 0.5) : innerHeight * 0.2; // mai sopra le animazioni
   prenotaY = $('#prenota').hidden ? 1e9 : $('#prenota').getBoundingClientRect().top + scrollY;
 }
 const mostraBlocco = (e, o) => { e.style.opacity = o; e.style.visibility = o > 0.01 ? '' : 'hidden'; };
+scene.forEach((s) => { $('.invito', s.el).onclick = () => lenis?.scrollTo(s.a + s.h, { duration: 4.5, easing: (t) => t }); }); // chi tocca l'invito vede l'animazione da sola
 $('.ancora').onclick = () => { scene[0].auto = { da: performance.now(), y: scrollY }; };
+let prima = 0; const TAU = matchMedia('(hover: none)').matches ? 75 : 45;
 function giro(now) {
+  morbo = 1 - Math.exp(-Math.min(100, now - prima) / TAU); prima = now;
   lenis?.raf(now); const y = scrollY, H = innerHeight; disegnaHome(now); racconta(y, H);
   for (const s of scene) {
     if (s.el.hidden) { s.q = s.auto = null; continue; } s.carica(); if (y > s.a + s.h + H * 1.1) continue;
-    const q = calmo ? 1 : unit((y - s.a) / s.h); s.q = s.q == null || Math.abs(q - s.q) < 0.0004 ? q : s.q + (q - s.q) * 0.25; // un filo di inerzia, anche col dito
+    const q = calmo ? 1 : unit((y - s.a) / s.h); s.q = insegui(s.q, q); // un filo di inerzia, anche col dito
     if (s.auto) { // "Ne voglio un'altra": il bicchiere si svuota e si riempie da solo, finché non si scorre
       const t = now - s.auto.da; if (t < 4600 && Math.abs(y - s.auto.y) < 30) { s.disegna(t < 600 ? 1 - Math.max(0, t) / 600 : unit((t - 600) / 4000), t < 600); continue; }
       s.q = t < 4600 ? unit((t - 600) / 4000) : q; s.auto = null; s.visto = -1;
     }
-    if (s.q !== s.visto || s.nuovo?.()) { s.visto = s.q; s.disegna(s.q); if (!calmo) { mostraBlocco($('.intro', s.el), unit((0.34 - s.q) / 0.1)); mostraBlocco($('.suo', s.el), unit((s.q - 0.46) / 0.1)); $('.giu', s.el).style.opacity = unit(1 - s.q * 25); } }
+    if (s.q !== s.visto || s.nuovo?.()) { s.visto = s.q; s.disegna(s.q); if (!calmo) { mostraBlocco($('.intro', s.el), unit((0.34 - s.q) / 0.1)); mostraBlocco($('.suo', s.el), unit((s.q - 0.46) / 0.1)); mostraBlocco($('.invito', s.el), unit(1 - s.q * 22)); } }
   }
   $('.dock').classList.toggle('on', vista !== 'prenota' && y > inizioDock && y < prenotaY - H * 0.8);
   requestAnimationFrame(giro);
