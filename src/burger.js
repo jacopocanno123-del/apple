@@ -1,8 +1,7 @@
-// L'hamburger 3D: ogni ingrediente è un pezzo costruito qui. In apertura c'è il modello ricavato dalla foto vera (public/3d/hamburger.glb).
+// L'hamburger 3D: ogni ingrediente è un pezzo costruito qui. In apertura c'è il modello ricavato dalla foto vera (public/3d/hamburger.json).
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 /* ---------- attrezzi ---------- */
@@ -143,7 +142,7 @@ export function createBurger(canvas, { small }) {
     },
     // Il panino della foto: un pezzo solo, largo quanto quello costruito.
     async vero(url, drop = true) {
-      const g = (await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url)).scene, b = new THREE.Box3().setFromObject(g), z = b.getSize(new THREE.Vector3()), k = 2.95 / z.x;
+      const g = (await new GLTFLoader().loadAsync(url)).scene, b = new THREE.Box3().setFromObject(g), z = b.getSize(new THREE.Vector3()), k = 2.95 / z.x;
       g.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.material.metalness = 0; o.material.metalnessMap = null; o.material.map.anisotropy = 8; } });
       g.position.copy(b.getCenter(v)).multiplyScalar(-k); g.scale.setScalar(k); foto = new THREE.Group(); const giro = new THREE.Group(); giro.add(g); giro.rotation.y = Math.PI / 2; foto.add(giro); alta = z.y * k; root.add(foto); nato = drop ? performance.now() : -1e6; dirty = true;
     },

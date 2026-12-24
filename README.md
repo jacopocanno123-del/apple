@@ -17,4 +17,4 @@ Bozza del nuovo sito. Vite, three.js e Lenis, nessun framework.
 - Verificare i diritti delle foto: alcune portano la firma del fotografo.
 - Informativa privacy, dominio, e togliere `noindex` da `index.html`.
 
-`public/3d/hamburger.glb` è il modello di apertura, creato con Higgsfield (Meshy 7) dalla foto di un hamburger de La Birreria e compresso con glTF-Transform. Dove il modello non arriva, resta il panino costruito dal codice.
+`public/3d/hamburger.json` è il modello di apertura, creato con Higgsfield (Meshy 7) dalla foto di un hamburger de La Birreria e alleggerito con glTF-Transform (geometria e immagini in file separati). Dove il modello non arriva, resta il panino costruito dal codice.

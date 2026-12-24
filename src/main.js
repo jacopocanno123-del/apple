@@ -136,7 +136,7 @@ if (location.hash === '#boccale') passa(preso);
 prendi(0, false); mostra({}); rimisura();
 import('./burger.js').then(({ createBurger }) => { const b = createBurger(canvas, { small: small() }), giu = scrollY < H && !calmo;
   // in apertura si aspetta il panino della foto, al massimo 6 secondi; se non arriva resta quello costruito
-  const v = b.vero('./3d/hamburger.glb', giu).catch((e) => console.warn('modello non caricato', e)), via = () => { if (panino) return; panino = b; rimisura(); monta(0, false); document.documentElement.classList.add('ready'); };
+  const v = b.vero('./3d/hamburger.json', giu).catch((e) => console.warn('modello non caricato', e)), via = () => { if (panino) return; panino = b; rimisura(); monta(0, false); document.documentElement.classList.add('ready'); };
   if (scrollY > H) via(); else Promise.race([v, new Promise((r) => setTimeout(r, 6000))]).then(via); }).catch((e) => { console.warn('3D non disponibile', e); document.documentElement.classList.add('ready', 'no3d'); });
 requestAnimationFrame(giro);
 document.fonts?.ready.then(rimisura);
