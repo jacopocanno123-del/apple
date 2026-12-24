@@ -64,9 +64,9 @@ const C = { ambra: [245, 165, 27], verde: [18, 56, 42], pomodoro: [214, 58, 32],
 let K = [], fine = 0, yaw = 0, yawV = 0, H = innerHeight, S = {};
 function misura() {
   H = innerHeight; const m = small(), a = top($('.strati')), ah = $('.strati').offsetHeight - H, b = top($('.panini')), bh = $('.panini').offsetHeight - H;
-  const P = (y, c, o) => ({ y, c, p: { x: 0, y: 0, w: 0.4, open: 0, tall: 0.6, tilt: 0.2, yaw: 0, roll: 0, ...o } });
+  const P = (y, c, o) => ({ y, c, p: { x: 0, y: 0, w: 0.4, open: 0, tall: 0.6, tilt: 0.2, yaw: 0, roll: 0, vero: 0, ...o } });
   const chiuso = m ? { y: 0.0, w: 0.79 } : { y: 0.3, w: Math.min(0.31, (0.56 * H) / LW()) }, aperto = m ? { x: -0.34, y: 0.05, w: 0.5, open: 1, tall: 0.62, tilt: 0.3 } : { y: 0.1, w: 0.3, open: 1, tall: 0.8, tilt: 0.28 }, sc = m ? { x: 0, y: -0.04, w: 0.62, tilt: 0.24 } : { x: 0, y: 0.08, w: Math.min(0.31, (0.62 * H) / LW()), tilt: 0.24 };
-  K = [P(0, C.ambra, { ...chiuso, roll: -0.05 }), P(a - H * 0.35, C.ambra, { ...chiuso, yaw: 0.9 }), P(a + ah * 0.12, C.verde, { ...chiuso, w: m ? 0.7 : 0.34, yaw: 1.5 }), P(a + ah * 0.6, C.verde, { ...aperto, yaw: 2.6 }), P(a + ah * 0.95, C.verde, { ...aperto, yaw: 3.3 }), P(b - H * 0.1, C.pomodoro, { ...sc, yaw: 4.6 }), P(b + bh, C.pomodoro, { ...sc, yaw: 5.2 })];
+  K = [P(0, C.ambra, { ...chiuso, y: m ? 0 : 0.25, vero: 1 }), P(a - H * 0.35, C.ambra, { ...chiuso, vero: 1, yaw: 0.9 }), P(a + ah * 0.12, C.verde, { ...chiuso, w: m ? 0.7 : 0.34, yaw: 1.5 }), P(a + ah * 0.6, C.verde, { ...aperto, yaw: 2.6 }), P(a + ah * 0.95, C.verde, { ...aperto, yaw: 3.3 }), P(b - H * 0.1, C.pomodoro, { ...sc, yaw: 4.6 }), P(b + bh, C.pomodoro, { ...sc, yaw: 5.2 })];
   fine = b + bh; S = { a, ah, b };
   if (panino) panino.resize(LW(), H);
 }
@@ -85,7 +85,7 @@ function giro(now) {
       if (vedi) { const q = panino.anchors(); const o = etichette.getBoundingClientRect(), r = panino.edge() + (small() ? 4 : 0) - LW() * 0.5; nomi.forEach((l, j) => { if (!l || !q[j]) return; l.style.transform = `translateY(${(q[j].y - o.top).toFixed(1)}px) translateY(-50%)`; l.style.opacity = unit((p.open * ordine.length - (ordine.length - j) * 0.55) * 1.4); }); etichette.style.setProperty('--r', `${r.toFixed(0)}px`); }
     }
   }
-  bar.classList.toggle('via', y < H * 0.45); const dopo3d = y > top0.birre - 30, giu = y > giro.y + 1 ? true : y < giro.y - 1 ? false : giro.giu; giro.y = y; giro.giu = giu;
+  const sv = unit((0.74 - y / H) / 0.2); if (sv !== giro.sv) { giro.sv = sv; const q = $('.hero .piede'); q.style.opacity = sv; q.style.visibility = sv ? '' : 'hidden'; } bar.classList.toggle('via', y < H * 0.45); const dopo3d = y > top0.birre - 30, giu = y > giro.y + 1 ? true : y < giro.y - 1 ? false : giro.giu; giro.y = y; giro.giu = giu;
   bar.classList.toggle('scura', y > S.a - H * 0.02); bar.classList.toggle('solida', dopo3d); bar.classList.toggle('su', dopo3d && !bar.classList.contains('open') && (giu || (y > top0.menu - 90 && y < top0.live))); $('.dock').classList.toggle('on', y > H * 0.9 && y < top0.prenota - H * 0.8);
   requestAnimationFrame(giro);
 }
@@ -134,6 +134,9 @@ if (location.hash === '#boccale') passa(preso);
 
 /* ---------- si parte ---------- */
 prendi(0, false); mostra({}); rimisura();
-import('./burger.js').then(({ createBurger }) => { panino = createBurger(canvas, { small: small() }); rimisura(); monta(0, scrollY < H); document.documentElement.classList.add('ready'); }).catch((e) => { console.warn('3D non disponibile', e); document.documentElement.classList.add('ready', 'no3d'); });
+import('./burger.js').then(({ createBurger }) => { const b = createBurger(canvas, { small: small() }), giu = scrollY < H && !calmo;
+  // in apertura si aspetta il panino della foto, al massimo 6 secondi; se non arriva resta quello costruito
+  const v = b.vero('./3d/hamburger.glb', giu).catch((e) => console.warn('modello non caricato', e)), via = () => { if (panino) return; panino = b; rimisura(); monta(0, false); document.documentElement.classList.add('ready'); };
+  if (scrollY > H) via(); else Promise.race([v, new Promise((r) => setTimeout(r, 6000))]).then(via); }).catch((e) => { console.warn('3D non disponibile', e); document.documentElement.classList.add('ready', 'no3d'); });
 requestAnimationFrame(giro);
 document.fonts?.ready.then(rimisura);

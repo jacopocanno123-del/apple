@@ -1,6 +1,8 @@
-// L'hamburger 3D: ogni ingrediente è un pezzo costruito qui, senza modelli da scaricare.
+// L'hamburger 3D: ogni ingrediente è un pezzo costruito qui. In apertura c'è il modello ricavato dalla foto vera (public/3d/hamburger.glb).
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 /* ---------- attrezzi ---------- */
@@ -131,7 +133,7 @@ export function createBurger(canvas, { small }) {
   const key = new THREE.DirectionalLight('#fff0d6', 3.1); key.position.set(-4, 7, 6); key.castShadow = true; key.shadow.mapSize.setScalar(small ? 1024 : 2048); Object.assign(key.shadow.camera, { left: -4, right: 4, top: 5, bottom: -5, near: 1, far: 22 }); key.shadow.bias = -0.0006; key.shadow.normalBias = 0.02; key.shadow.radius = 5;
   const rim = new THREE.DirectionalLight('#ffd9a0', 1.5); rim.position.set(5, 3, -5); scene.add(key, rim);
   const root = new THREE.Group(), spin = new THREE.Group(); root.add(spin); scene.add(root);
-  let layers = [], W = 1, H = 1, t0 = 0, dirty = true; const v = new THREE.Vector3();
+  let layers = [], W = 1, H = 1, t0 = 0, dirty = true, foto = null, alta = 0, nato = 0; const v = new THREE.Vector3();
   const api = {
     layers: () => layers,
     build(keys, drop = true) { // keys dal basso verso l'alto
@@ -139,15 +141,21 @@ export function createBurger(canvas, { small }) {
       layers = keys.map((k, i) => { const o = part(k); o.rotation.y += i * 1.3; const h = PARTS[k][1], L = { k, o, y, h }; y += h; spin.add(o); return L; });
       layers.total = y; t0 = drop ? performance.now() : -1e6; dirty = true;
     },
+    // Il panino della foto: un pezzo solo, largo quanto quello costruito.
+    async vero(url, drop = true) {
+      const g = (await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url)).scene, b = new THREE.Box3().setFromObject(g), z = b.getSize(new THREE.Vector3()), k = 2.95 / z.x;
+      g.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.material.metalness = 0; o.material.metalnessMap = null; o.material.map.anisotropy = 8; } });
+      g.position.copy(b.getCenter(v)).multiplyScalar(-k); g.scale.setScalar(k); foto = new THREE.Group(); const giro = new THREE.Group(); giro.add(g); giro.rotation.y = Math.PI / 2; foto.add(giro); alta = z.y * k; root.add(foto); nato = drop ? performance.now() : -1e6; dirty = true;
+    },
     // dita sul panino: dove cade ogni strato, in pixel
     anchors: () => layers.map((l) => { l.o.getWorldPosition(v); v.y += l.h * 0.5 * root.scale.y; v.project(cam); return { x: (v.x * 0.5 + 0.5) * W, y: (-v.y * 0.5 + 0.5) * H }; }),
     edge: () => { v.set(root.position.x + 1.4 * root.scale.x, root.position.y, 0).project(cam); return (v.x * 0.5 + 0.5) * W; },
     resize(w, h) { W = w; H = h; gl.setPixelRatio(Math.min(devicePixelRatio, small ? 1.75 : 2)); gl.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); dirty = true; },
     // x,y in mezzi schermi, w = larghezza del panino sullo schermo (0..1), open = 0 chiuso, 1 aperto, tall = altezza massima da aperto
-    pose({ x, y, w, open, tall, tilt, yaw, roll }, now) {
-      const vh = 2 * Math.tan((cam.fov * Math.PI) / 360) * cam.position.z, vw = vh * cam.aspect, n = layers.length, gap = 0.62 * open, high = layers.total + gap * (n - 1);
-      const s = Math.min((w * vw) / 2.65, (mix(9, tall, cl(open * 3)) * vh) / high), sig = [x, y, w, open, tilt, yaw, roll, W, H].map((q) => q.toFixed(4)).join(), age = (now - t0) / 1000, busy = age < 1.8; if (sig === api.sig && !busy && !dirty) return; api.sig = sig; dirty = false;
-      root.position.set((x * vw) / 2, (-y * vh) / 2, 0); root.scale.setScalar(s); root.rotation.set(tilt, 0, roll); spin.rotation.y = yaw;
+    pose({ x, y, w, open, tall, tilt, yaw, roll, vero = 0 }, now) {
+      const f = foto && vero > 0.5, scambio = foto ? 1 - 0.3 * Math.pow(1 - Math.abs(2 * vero - 1), 2) : 1; if (foto) yaw += (1 - vero) * Math.PI * 2; const vh = 2 * Math.tan((cam.fov * Math.PI) / 360) * cam.position.z, vw = vh * cam.aspect, n = layers.length, gap = 0.62 * open, high = layers.total + gap * (n - 1);
+      const s = Math.min((w * vw) / 2.65, (mix(9, tall, cl(open * 3)) * vh) / high), sig = [x, y, w, open, tilt, yaw, roll, vero, W, H].map((q) => q.toFixed(4)).join(), age = (now - t0) / 1000, caduta = cl((now - nato) / 650), busy = age < 1.8 || (f && caduta < 1); if (sig === api.sig && !busy && !dirty) return; api.sig = sig; dirty = false;
+      root.position.set((x * vw) / 2, (-y * vh) / 2, 0); root.scale.setScalar(s * scambio); spin.visible = !f; if (foto) { foto.visible = f; foto.rotation.y = yaw; foto.position.y = (1 - caduta * caduta) * 7 + (alta - 2.75) * 0.1; } root.rotation.set(tilt, 0, roll); spin.rotation.y = yaw;
       layers.forEach((l, i) => { const u = cl((age - i * 0.065) / 0.55), e = u * u, b = u >= 1 ? 0 : 0, land = cl((age - i * 0.065 - 0.55) / 0.35), sq = land > 0 && land < 1 ? Math.sin(land * Math.PI) * 0.12 : 0; l.o.visible = u > 0; l.o.position.y = l.y + gap * i - high / 2 + (1 - e) * 7 + b; l.o.scale.set(1 + sq * 0.4, 1 - sq, 1 + sq * 0.4); });
       gl.render(scene, cam);
     },
