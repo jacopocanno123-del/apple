@@ -4,7 +4,7 @@ export const SEDI = {
   forli: { nome: 'Forlì', via: 'Viale Italia 12', cap: '47121 Forlì (FC)', tel: '388 9944809', num: '+393889944809', mail: 'labirreria.forli@gmail.com', form: 'https://forms2.pienissimo.com/?hash=uwfluafgbkw4jbkib2ezovpspwzahe5k&id=Fl7E3J', ig: 'https://www.instagram.com/labirreria.forli/', fb: 'https://www.facebook.com/labirreria.pub.forli', lavoro: 'https://www.labirreria.pub/lavora-con-noi-forl%C3%AC' },
 };
 export const ALLERGENI = ['', 'glutine', 'crostacei', 'uova', 'pesce', 'arachidi', 'soia', 'latte', 'frutta a guscio', 'sedano', 'senape', 'sesamo', 'solfiti', 'lupini', 'molluschi'];
-// I panini della carta: l'ordine è quello delle immagini public/panini/0.webp, 1.webp... Prezzo e descrizione arrivano da menu.json tramite il nome.
+// I panini della carta: l'ordine è quello delle immagini public/panini/m0.webp, m1.webp... Il nome in ogni sede li collega a menu.json.
 export const PANINI = [
   { t: 'La Birreria', c: { faenza: 'Hamburger de La Birreria', forli: 'Hamburger La Birreria' } },
   { t: 'Classico', c: { faenza: 'Hamburger Classico', forli: 'Hamburger Classico' } },
@@ -21,10 +21,11 @@ export const PANINI = [
   { t: 'Slaw & Crispy', c: { forli: 'Slaw & Crispy' } },
   { t: 'Il Rubino', c: { forli: 'IL RUBINO' }, veg: 1 },
   { t: 'E Cuntadèn', c: { faenza: 'E Cuntadèn' }, veg: 1 },
+  { t: 'Bacon Cheeseburger', c: { faenza: 'Bacon Cheeseburger', forli: 'Bacon Cheeseburger' } },
 ];
 // Gli strati dell'Hamburger de La Birreria, dall'alto: file, etichetta, larghezza, altezza e quanto sta sollevato dalla base a panino chiuso (il pane è largo 1000).
 export const STRATI = [
-  ['sopra', 'Pane di San Patrignano, con lievito madre', 1006, 455, 590], ['uovo', 'Uovo all’occhio di bue', 965, 283, 470], ['misticanza', 'Misticanza', 1081, 349, 385], ['caramellata', 'Cipolla caramellata', 943, 252, 415],
+  ['sopra', 'Pane di San Patrignano, con lievito madre', 1006, 455, 545], ['uovo', 'Uovo all’occhio di bue', 965, 283, 470], ['misticanza', 'Misticanza', 1081, 349, 385], ['caramellata', 'Cipolla caramellata', 943, 252, 415],
   ['pancetta', 'Pancetta', 1039, 300, 350], ['pomodoro', 'Pomodoro', 968, 248, 330], ['edamer', 'Edamer filante', 983, 391, 165], ['chianina', 'Chianina, 200 g', 995, 416, 115], ['sotto', '', 1010, 420, 0],
 ];
 // Medaglie originali delle spine, dal sito attuale.
