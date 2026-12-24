@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>La Birreria, Faenza e Forlì</title>
-<meta name="claude:search" content="Bozza del nuovo sito de La Birreria, ristorante pub a Faenza e Forlì. Si apre con una spina che riempie un bicchiere, oppure con un hamburger: si sceglie in alto. L'hamburger 3D si smonta scorrendo e si ricompone scegliendo i panini della carta. Si sfogliano menù e birre delle due sedi, si prenota un tavolo e si prende al volo un boccale con lo sconto. Colori pieni: ambra, verde bottiglia, rosso pomodoro.">
+<meta name="claude:search" content="Bozza del nuovo sito de La Birreria, ristorante pub a Faenza e Forlì. Si apre con una spina che riempie un bicchiere, oppure con un hamburger: si sceglie in alto. L'hamburger si smonta strato per strato scorrendo, poi si sfogliano i panini della carta in immagini realistiche. Si sfogliano menù e birre delle due sedi, si prenota un tavolo e si prende al volo un boccale con lo sconto. Stile da osteria: nero caldo, crema e ottone.">
 <meta name="description" content="Hamburger di Chianina, pinse, piadine e birre artigianali. La Birreria è a Faenza e a Forlì, aperta tutti i giorni dalle 18:00 alle 2:00. Prenota il tuo tavolo.">
-<link rel="preload" href="./3d/hamburger.json" as="fetch" crossorigin>
+<link rel="preload" href="./spina/vuoto.webp" as="image">
 <meta name="robots" content="noindex, nofollow">
 <meta property="og:title" content="La Birreria, Faenza e Forlì"><meta property="og:image" content="./anteprima.jpg"><meta property="og:type" content="website"><link rel="icon" href="data:,">
-<meta name="theme-color" content="#f5a51b">
+<meta name="theme-color" content="#100e0c">
 <link rel="stylesheet" href="/src/style.css">
 <!--LD-->
 </head>
@@ -31,21 +31,21 @@
 
 <main id="main">
   <section class="hero" id="top"><div class="palco">
-    <canvas id="spina" aria-hidden="true"></canvas>
+    <div id="spina" aria-hidden="true"><img src="./spina/vuoto.webp" alt="" width="1080" height="1080"><video muted playsinline preload="none" width="1080" height="1080"></video><img class="colmo" src="./spina/pieno.webp" alt="" width="1080" height="1080"><svg viewBox="17 10 402 100"><use href="#logo"/></svg></div>
     <h1><span class="sr">La Birreria, hamburger e birra a Faenza e Forlì</span><svg viewBox="17 10 402 100" aria-hidden="true"><use href="#logo"/></svg></h1>
     <p class="motto">Prima la birra.</p>
     <button class="ancora" type="button"><span>Versane </span>un’altra</button>
     <div class="piede">
       <p>Hamburger di Chianina, pinse, piadine e birre alla spina. A Faenza e a Forlì, tutti i giorni dalle 18:00 alle 2:00.</p>
-      <div class="acts"><a class="btn rosso" href="#prenota">Prenota un tavolo</a><a class="btn filo" href="#menu">Guarda il menù</a></div>
+      <div class="acts"><a class="btn primo" href="#prenota">Prenota un tavolo</a><a class="btn filo" href="#menu">Guarda il menù</a></div>
     </div>
   </div></section>
-  <div class="onda" aria-hidden="true"><i></i><i></i></div>
   <section class="poi"><h2>Poi si mangia.</h2><p>Hamburger Classico <b>13,00&nbsp;€</b></p></section>
 
   <section class="strati" id="strati" aria-labelledby="st-h">
     <div class="pin">
       <h2 id="st-h">Hamburger de La&nbsp;Birreria</h2>
+      <div class="torre" aria-hidden="true"></div>
       <ol id="etichette"></ol>
       <p class="sotto">Servito con patatine fritte. <b>14,50&nbsp;€</b></p>
     </div>
@@ -57,8 +57,8 @@
         <h2 id="pa-h">Scegli il tuo</h2>
         <div class="lista" role="radiogroup" aria-label="Hamburger della carta"></div>
       </div>
-      <div class="presa" aria-hidden="true"></div>
-      <div class="scheda" aria-live="polite"><h3></h3><p class="ing"></p><p class="dove"></p><a class="btn rosso" href="#prenota">Prenota e provalo</a></div>
+      <div class="presa"></div>
+      <div class="scheda" aria-live="polite"><h3></h3><p class="ing"></p><p class="dove"></p><a class="btn primo" href="#prenota">Prenota e provalo</a><p class="ill">Immagine dimostrativa</p></div>
     </div>
   </section>
 
@@ -110,7 +110,7 @@
     <aside class="conto" aria-live="polite">
       <p class="c-dove"></p><p class="c-quando"></p><p class="c-chi"></p>
       <p class="c-buono" hidden></p>
-      <a class="btn rosso" id="invia" target="_blank" rel="noopener"></a>
+      <a class="btn primo" id="invia" target="_blank" rel="noopener"></a>
       <p class="c-nota"></p>
       <p class="c-err" role="alert"></p>
     </aside>
@@ -128,7 +128,7 @@
   <p>P. IVA 02543030395 e 04552390405. Bozza di progetto, menù letto da labirreria.pub il 24 dicembre 2026.</p>
 </footer>
 
-<div class="dock"><a class="btn rosso" href="#prenota">Prenota</a><a class="btn" href="#menu">Menù</a></div>
+<div class="dock"><a class="btn primo" href="#prenota">Prenota</a><a class="btn" href="#menu">Menù</a></div>
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>
