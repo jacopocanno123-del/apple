@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="it">
+<html lang="it" class="birra">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>La Birreria, Faenza e Forlì</title>
-<meta name="claude:search" content="Bozza del nuovo sito de La Birreria, ristorante pub a Faenza e Forlì. Un hamburger 3D si smonta scorrendo e si ricompone scegliendo i panini della carta. Si sfogliano menù e birre delle due sedi, si prenota un tavolo e si prende al volo un boccale con lo sconto. Colori pieni: ambra, verde bottiglia, rosso pomodoro.">
+<meta name="claude:search" content="Bozza del nuovo sito de La Birreria, ristorante pub a Faenza e Forlì. Si apre con una spina che riempie un bicchiere, oppure con un hamburger: si sceglie in alto. L'hamburger 3D si smonta scorrendo e si ricompone scegliendo i panini della carta. Si sfogliano menù e birre delle due sedi, si prenota un tavolo e si prende al volo un boccale con lo sconto. Colori pieni: ambra, verde bottiglia, rosso pomodoro.">
 <meta name="description" content="Hamburger di Chianina, pinse, piadine e birre artigianali. La Birreria è a Faenza e a Forlì, aperta tutti i giorni dalle 18:00 alle 2:00. Prenota il tuo tavolo.">
 <link rel="preload" href="./3d/hamburger.json" as="fetch" crossorigin>
 <meta name="robots" content="noindex, nofollow">
@@ -26,14 +26,22 @@
   <button class="apri" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
 </header>
 
+<!-- solo per la bozza: il locale confronta le due aperture -->
+<div class="apre sw" role="group" aria-label="Apertura del sito"><button type="button" data-ap="birra" aria-pressed="true">Birra</button><button type="button" data-ap="hamburger" aria-pressed="false">Hamburger</button></div>
+
 <main id="main">
-  <section class="hero" id="top">
+  <section class="hero" id="top"><div class="palco">
+    <canvas id="spina" aria-hidden="true"></canvas>
     <h1><span class="sr">La Birreria, hamburger e birra a Faenza e Forlì</span><svg viewBox="17 10 402 100" aria-hidden="true"><use href="#logo"/></svg></h1>
+    <p class="motto">Prima la birra.</p>
+    <button class="ancora" type="button"><span>Versane </span>un’altra</button>
     <div class="piede">
       <p>Hamburger di Chianina, pinse, piadine e birre alla spina. A Faenza e a Forlì, tutti i giorni dalle 18:00 alle 2:00.</p>
       <div class="acts"><a class="btn rosso" href="#prenota">Prenota un tavolo</a><a class="btn filo" href="#menu">Guarda il menù</a></div>
     </div>
-  </section>
+  </div></section>
+  <div class="onda" aria-hidden="true"><i></i><i></i></div>
+  <section class="poi"><h2>Poi si mangia.</h2><p>Hamburger Classico <b>13,00&nbsp;€</b></p></section>
 
   <section class="strati" id="strati" aria-labelledby="st-h">
     <div class="pin">

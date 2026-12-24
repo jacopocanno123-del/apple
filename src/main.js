@@ -61,32 +61,40 @@ etichette.append(...nomi.filter(Boolean).reverse()); nomi.filter(Boolean).forEac
 
 /* pose del panino lungo la pagina */
 const C = { ambra: [245, 165, 27], verde: [18, 56, 42], pomodoro: [214, 58, 32], schiuma: [255, 243, 214] };
+let apertura = 'birra', spina = null, onda = $('.onda');
 let K = [], fine = 0, yaw = 0, yawV = 0, H = innerHeight, S = {};
 function misura() {
   H = innerHeight; const m = small(), a = top($('.strati')), ah = $('.strati').offsetHeight - H, b = top($('.panini')), bh = $('.panini').offsetHeight - H;
   const P = (y, c, o) => ({ y, c, p: { x: 0, y: 0, w: 0.4, open: 0, tall: 0.6, tilt: 0.2, yaw: 0, roll: 0, vero: 0, ...o } });
   const chiuso = m ? { y: 0.0, w: 0.79 } : { y: 0.3, w: Math.min(0.31, (0.56 * H) / LW()) }, aperto = m ? { x: -0.34, y: 0.05, w: 0.5, open: 1, tall: 0.62, tilt: 0.3 } : { y: 0.1, w: 0.3, open: 1, tall: 0.8, tilt: 0.28 }, sc = m ? { x: 0, y: -0.04, w: 0.62, tilt: 0.24 } : { x: 0, y: 0.08, w: Math.min(0.31, (0.62 * H) / LW()), tilt: 0.24 };
   K = [P(0, C.ambra, { ...chiuso, y: m ? 0 : 0.25, vero: 1 }), P(a - H * 0.35, C.ambra, { ...chiuso, vero: 1, yaw: 0.9 }), P(a + ah * 0.12, C.verde, { ...chiuso, w: m ? 0.7 : 0.34, yaw: 1.5 }), P(a + ah * 0.6, C.verde, { ...aperto, yaw: 2.6 }), P(a + ah * 0.95, C.verde, { ...aperto, yaw: 3.3 }), P(b - H * 0.1, C.pomodoro, { ...sc, yaw: 4.6 }), P(b + bh, C.pomodoro, { ...sc, yaw: 5.2 })];
-  fine = b + bh; S = { a, ah, b };
+  fine = b + bh; S = { a, ah, b }; giro.rifai = true;
+  if (apertura === 'birra') { const q = top($('.poi')), su = { ...chiuso, y: -3, vero: 1 }; K.splice(0, 1, P(0, C.verde, su), P(H * 1.2, C.verde, su), P(H * 1.21, C.ambra, su), P(q - H * 0.08, C.ambra, { ...chiuso, y: m ? 0 : 0.27, vero: 1 }), P(q + H * 0.02, C.ambra, { ...chiuso, y: m ? 0 : 0.27, vero: 1 })); }
+  if (spina && apertura === 'birra') { const pal = $('.palco'), h = pal.offsetHeight, piede = $('.hero .piede').offsetHeight, l = $('.hero h1').getBoundingClientRect().bottom - pal.getBoundingClientRect().top, g = m ? { x: 0.5, base: 1 - (piede + 46) / h, alto: Math.min(0.62, (h - piede - 46 - l - 14) / h) } : { x: 0.735, base: 0.945, alto: 0.83 }, d = spina.misura(LW(), h, g); $('.hero').style.setProperty('--ax', `${d.x + d.r * 1.15}px`); }
   if (panino) panino.resize(LW(), H);
 }
-const ground = $('.ground'), canvas = $('#burger'); let bg = '', dol = scrollY, etOn = null;
+const apre = $('.apre'), ground = $('.ground'), canvas = $('#burger'); let bg = '', dol = scrollY, etOn = null;
 function giro(now) {
   lenis?.raf(now); const y = scrollY, dopo = y - fine; dol = y;
   let i = 0; while (i < K.length - 2 && y > K[i + 1].y) i++; const A = K[i], B = K[i + 1], t = unit((y - A.y) / Math.max(1, B.y - A.y)), e = t * t * (3 - 2 * t);
   const p = {}; for (const k in A.p) p[k] = mix(A.p[k], B.p[k], e); if (dopo > 0) p.y -= (2 * dopo) / H;
   const c = `rgb(${A.c.map((v, j) => Math.round(mix(v, B.c[j], unit(t * 1.6 - 0.3)))).join()})`; if (c !== bg) ground.style.backgroundColor = bg = c;
+  if (apertura === 'birra') {
+    const s = unit((y / H - 0.3) / 0.85), su = s > 0 && y < H * 1.22; if (su !== giro.su) onda.style.visibility = (giro.su = su) ? 'visible' : 'hidden';
+    if (su) { onda.style.transform = `translateY(${((1 - s) * (H + 130)).toFixed(1)}px)`; [...onda.children].forEach((n, j) => (n.style.transform = `translateX(${(Math.sin(now / 1400 + j * 2 + s * 5) * 70).toFixed(1)}px)`)); }
+    if (spina && y < H * 1.2 && (!calmo || giro.rifai)) { giro.rifai = false; const ok = spina.disegna(now); if (ok !== giro.ok) $('.ancora').classList.toggle('on', (giro.ok = ok)); }
+  }
   if (panino) {
     const via = dopo > H * 1.1; if (via !== giro.via) panino.hide((giro.via = via));
     if (!via) {
       monta(y > S.b - H * 0.75 ? scelto : 0, y > S.b - H * 0.5); if (!tira) { yaw += yawV; yawV *= 0.94; }
-      p.yaw += yaw + (calmo ? 0 : Math.sin(now / 2600) * 0.12); panino.pose(p, now);
+      p.yaw += p.y < -2.5 ? 0 : yaw + (calmo ? 0 : Math.sin(now / 2600) * 0.12); /* fuori schermo: fermo, non si ridisegna */ panino.pose(p, now);
       const vedi = p.open > 0.12 && y < S.b - H * 0.3; if (vedi !== etOn) etichette.classList.toggle('on', (etOn = vedi));
       if (vedi) { const q = panino.anchors(); const o = etichette.getBoundingClientRect(), r = panino.edge() + (small() ? 4 : 0) - LW() * 0.5; nomi.forEach((l, j) => { if (!l || !q[j]) return; l.style.transform = `translateY(${(q[j].y - o.top).toFixed(1)}px) translateY(-50%)`; l.style.opacity = unit((p.open * ordine.length - (ordine.length - j) * 0.55) * 1.4); }); etichette.style.setProperty('--r', `${r.toFixed(0)}px`); }
     }
   }
-  const sv = unit((0.74 - y / H) / 0.2); if (sv !== giro.sv) { giro.sv = sv; const q = $('.hero .piede'); q.style.opacity = sv; q.style.visibility = sv ? '' : 'hidden'; } bar.classList.toggle('via', y < H * 0.45); const dopo3d = y > top0.birre - 30, giu = y > giro.y + 1 ? true : y < giro.y - 1 ? false : giro.giu; giro.y = y; giro.giu = giu;
-  bar.classList.toggle('scura', y > S.a - H * 0.02); bar.classList.toggle('solida', dopo3d); bar.classList.toggle('su', dopo3d && !bar.classList.contains('open') && (giu || (y > top0.menu - 90 && y < top0.live))); $('.dock').classList.toggle('on', y > H * 0.9 && y < top0.prenota - H * 0.8);
+  const sv = apertura === 'birra' ? 1 : unit((0.74 - y / H) / 0.2); if (sv !== giro.sv) { giro.sv = sv; const q = $('.hero .piede'); q.style.opacity = sv; q.style.visibility = sv ? '' : 'hidden'; } bar.classList.toggle('via', y < H * 0.45); const dopo3d = y > top0.birre - 30, giu = y > giro.y + 1 ? true : y < giro.y - 1 ? false : giro.giu; giro.y = y; giro.giu = giu;
+  bar.classList.toggle('scura', y > S.a - H * 0.02 || (apertura === 'birra' && y < H * 1.08)); apre.classList.toggle('no', y > H * 0.45 || bar.classList.contains('open')); bar.classList.toggle('solida', dopo3d); bar.classList.toggle('su', dopo3d && !bar.classList.contains('open') && (giu || (y > top0.menu - 90 && y < top0.live))); $('.dock').classList.toggle('on', y > H * 0.9 && y < top0.prenota - H * 0.8);
   requestAnimationFrame(giro);
 }
 const top0 = { birre: 1e9, menu: 1e9, live: 1e9, prenota: 1e9 }; const rimisura = () => { misura(); top0.birre = top($('.birre')); top0.menu = top($('.menu')); top0.live = top($('.live')); top0.prenota = top($('.prenota')); };
@@ -132,11 +140,23 @@ const preso = (prenota) => { aggiorna(); if (prenota) vai($('#prenota')); };
 if (!mio()) { const prova = () => { if (libero()) passa(preso); else if (!mio()) setTimeout(prova, 2500); }; setTimeout(prova, 11000); }
 if (location.hash === '#boccale') passa(preso);
 
+/* ---------- due aperture da confrontare ---------- */
+let attesa = null;
+function apriCon(quale, sposta) {
+  apertura = quale; document.documentElement.classList.toggle('birra', quale === 'birra'); $$('[data-ap]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.ap === quale)); giro.sv = null;
+  if (sposta) { if (lenis) lenis.scrollTo(0, { immediate: true }); else scrollTo(0, 0); }
+  rimisura(); lenis?.resize(); const via = () => { if (calmo) spina.pieno(); else spina.versa(); };
+  if (quale === 'birra') { if (spina) via(); else attesa ||= import('./spina.js').then(({ creaSpina }) => { spina = creaSpina($('#spina'), { small: small() }); rimisura(); via(); document.documentElement.classList.add('spillata'); }).catch((e) => console.warn('spina non disponibile', e)); }
+}
+$$('[data-ap]').forEach((b) => (b.onclick = () => { try { history.replaceState(null, '', '#apertura-' + b.dataset.ap); } catch { /* resta com'è */ } apriCon(b.dataset.ap, true); }));
+$('.ancora').onclick = () => (calmo ? spina?.pieno() : spina?.versa(true));
+const daHash = () => location.hash.match(/^#apertura-(birra|hamburger)$/)?.[1]; addEventListener('hashchange', () => { const q = daHash(); if (q && q !== apertura) apriCon(q, true); });
+
 /* ---------- si parte ---------- */
-prendi(0, false); mostra({}); rimisura();
-import('./burger.js').then(({ createBurger }) => { const b = createBurger(canvas, { small: small() }), giu = scrollY < H && !calmo;
+prendi(0, false); mostra({}); apriCon(daHash() || 'birra');
+import('./burger.js').then(({ createBurger }) => { const b = createBurger(canvas, { small: small() }), giu = scrollY < H && !calmo && apertura === 'hamburger';
   // in apertura si aspetta il panino della foto, al massimo 6 secondi; se non arriva resta quello costruito
   const v = b.vero('./3d/hamburger.json', giu).catch((e) => console.warn('modello non caricato', e)), via = () => { if (panino) return; panino = b; rimisura(); monta(0, false); document.documentElement.classList.add('ready'); };
-  if (scrollY > H) via(); else Promise.race([v, new Promise((r) => setTimeout(r, 6000))]).then(via); }).catch((e) => { console.warn('3D non disponibile', e); document.documentElement.classList.add('ready', 'no3d'); });
+  if (scrollY > H || apertura === 'birra') via(); else Promise.race([v, new Promise((r) => setTimeout(r, 6000))]).then(via); }).catch((e) => { console.warn('3D non disponibile', e); document.documentElement.classList.add('ready', 'no3d'); });
 requestAnimationFrame(giro);
 document.fonts?.ready.then(rimisura);

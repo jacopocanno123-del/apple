@@ -11,10 +11,14 @@ Bozza del nuovo sito. Vite, three.js e Lenis, nessun framework.
 
 ## Prima di andare online
 
-- Confermare lo sconto del 10%: condizioni, durata, come si verifica il codice in cassa.
+- Sconto del 10%: il codice si mostra in cassa. Più avanti, collegare un CRM per raccogliere i contatti di chi lo prende.
 - Confermare che il 338 2827542 riceve le prenotazioni su WhatsApp e in quali orari.
 - Menù e prezzi da ricontrollare con il locale.
 - Verificare i diritti delle foto: alcune portano la firma del fotografo.
 - Informativa privacy, dominio, e togliere `noindex` da `index.html`.
 
 `public/3d/hamburger.json` è il modello di apertura, creato con Higgsfield (Meshy 7) dalla foto di un hamburger de La Birreria e alleggerito con glTF-Transform (geometria dentro il .json, immagini a parte). Dove il modello non arriva, resta il panino costruito dal codice.
+
+## Due aperture
+
+Il sito si apre con la birra alla spina (`src/spina.js`) oppure con l'hamburger. Link diretti: `#apertura-birra` e `#apertura-hamburger`. L'interruttore in alto a sinistra (`.apre`) serve solo per far scegliere il locale: va tolto quando la scelta è fatta. Il nome "Hamburger Classico" accanto al panino della foto è provvisorio.

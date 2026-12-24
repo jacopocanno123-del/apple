@@ -25,6 +25,11 @@ await Promise.all([
     await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(400); await p.click('.apri'); await p.waitForTimeout(400); await p.screenshot({ path: process.argv[2] + '/menu-aperto.jpg', type: 'jpeg' }); ok(await p.isVisible('#nav a'), 'menu telefono');
   })(),
 ]);
+// a parte: con troppe pagine 3D insieme il processore si satura
+await (async () => { // le due aperture
+    const p = await apri({ viewport: { width: 1280, height: 760 } }); await p.waitForSelector('html.spillata', { state: 'attached' }); ok(await p.isVisible('.motto') && await p.isVisible('#spina'), 'apre con la birra'); await p.waitForSelector('.ancora.on', { timeout: 40000 }); ok(true, 'il bicchiere si riempie'); await p.click('.ancora'); await p.waitForFunction(() => !document.querySelector('.ancora.on')); ok(true, 'ne versa un’altra');
+    await p.click('[data-ap=hamburger]'); ok(!(await p.isVisible('.motto')) && !(await p.isVisible('.poi')) && (await p.evaluate(() => location.hash)) === '#apertura-hamburger', 'passa all’hamburger'); await p.reload(); ok(!(await p.isVisible('.motto')), 'il link diretto apre l’hamburger'); await p.click('[data-ap=birra]'); ok(await p.isVisible('.motto'), 'torna alla birra'); ok(!p.errs.length, 'nessun errore', p.errs.join());
+  })();
 const L = (h) => { const v = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((x) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)); return v[0] * 0.2126 + v[1] * 0.7152 + v[2] * 0.0722; }, K = (a, c) => { const [x, y] = [L(a), L(c)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
 for (const [n, a, c, m] of [['bianco su rosso', '#ffffff', '#d63a20', 4.5], ['inchiostro su ambra', '#1a1a12', '#f5a51b', 4.5], ['schiuma su verde', '#fff3d6', '#12382a', 4.5], ['rosso su schiuma (titoli)', '#d63a20', '#fff3d6', 3], ['allergeni', '#5b5540', '#fff3d6', 4.5]]) ok(K(a, c) >= m, 'contrasto ' + n, K(a, c).toFixed(2));
 await b.close(); console.log(ko ? `${ko} DA SISTEMARE` : 'tutto a posto'); process.exit(ko ? 1 : 0);
