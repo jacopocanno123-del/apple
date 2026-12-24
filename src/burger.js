@@ -123,6 +123,14 @@ const PARTS = { // chiave: costruttore, altezza
 };
 const cache = {}, part = (k) => (cache[k] ||= PARTS[k][0]()).clone();
 
+// Il modello sta in un .json (scena + geometria in base64): si ricompone qui in un GLB, così basta un file che ogni server consegna.
+async function apri(url) {
+  const r = await fetch(url); if (!r.ok) throw new Error(r.status); const { gltf, bin } = await r.json();
+  const a = new TextEncoder().encode(JSON.stringify(gltf)), b = Uint8Array.from(atob(bin), (c) => c.charCodeAt(0)), la = (a.length + 3) & ~3, lb = (b.length + 3) & ~3, u = new Uint8Array(28 + la + lb).fill(32, 20, 20 + la), d = new DataView(u.buffer);
+  [0x46546c67, 2, u.length, la, 0x4e4f534a].forEach((v, i) => d.setUint32(i * 4, v, true)); u.set(a, 20); d.setUint32(20 + la, lb, true); d.setUint32(24 + la, 0x004e4942, true); u.set(b, 28 + la);
+  return new GLTFLoader().parseAsync(u.buffer, url.slice(0, url.lastIndexOf('/') + 1));
+}
+
 /* ---------- la scena ---------- */
 export function createBurger(canvas, { small }) {
   const gl = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
@@ -142,7 +150,7 @@ export function createBurger(canvas, { small }) {
     },
     // Il panino della foto: un pezzo solo, largo quanto quello costruito.
     async vero(url, drop = true) {
-      const g = (await new GLTFLoader().loadAsync(url)).scene, b = new THREE.Box3().setFromObject(g), z = b.getSize(new THREE.Vector3()), k = 2.95 / z.x;
+      const g = (await apri(url)).scene, b = new THREE.Box3().setFromObject(g), z = b.getSize(new THREE.Vector3()), k = 2.95 / z.x;
       g.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.material.metalness = 0; o.material.metalnessMap = null; o.material.map.anisotropy = 8; } });
       g.position.copy(b.getCenter(v)).multiplyScalar(-k); g.scale.setScalar(k); foto = new THREE.Group(); const giro = new THREE.Group(); giro.add(g); giro.rotation.y = Math.PI / 2; foto.add(giro); alta = z.y * k; root.add(foto); nato = drop ? performance.now() : -1e6; dirty = true;
     },
