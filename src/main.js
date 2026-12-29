@@ -2,7 +2,7 @@ import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 import { SEDI } from './data.js';
 import { intro } from './intro.js';
-import { creaBirra, creaPanino, creaPorte, versabile } from './scene.js';
+import { creaBirra, creaPanino, creaPorte, versabile, quanti } from './scene.js';
 import { mio, premio } from './sconto.js';
 
 const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
@@ -34,9 +34,10 @@ $('.p-birra').addEventListener('pointerenter', (e) => { const n = performance.no
 function disegnaHome(now) {
   if (vista !== 'home' || scrollY > innerHeight) return;
   if (home.attesa) { porte.birra(0); porte.burger(0, 0); return; }
-  if (home.da == null) { if (!calmo && !versabile() && now - home.nata < 6000) { porte.birra(0); porte.burger(0, 0); return; } home.da = now; home.fatto = ''; }
-  const t = calmo ? 1 : unit((now - home.da - 150) / 2600), m = 3200 - (home.versa - now), svuota = m < 400, mesce = m < 3200 ? (svuota ? 1 - m / 400 : unit((m - 400) / 2700)) : t; home.apri += ((home.su ? 1 : 0) - home.apri) * 0.14; if (home.apri < 0.002) home.apri = 0;
-  const f = `${mesce} ${t} ${home.apri.toFixed(3)} ${versabile()}`; if (f === home.fatto) return; home.fatto = f; porte.birra(mesce, svuota); porte.burger(t, home.apri);
+  if (home.da == null) { if (!calmo && !versabile() && now - home.nata < 6000) { porte.birra(0); porte.burger(0, 0); return; } home.da = now; home.fatto = home.fattoH = ''; }
+  const t = calmo ? 1 : unit((now - home.da - 150) / 2600), m = 3200 - (home.versa - now), svuota = m < 400, mesce = m < 3200 ? (svuota ? 1 - m / 400 : unit((m - 400) / 2700)) : t; home.apri += ((home.su ? 1 : 0) - home.apri) * (1 - (1 - morbo) ** 0.4); if (home.apri < 0.002) home.apri = 0;
+  const fb = `${mesce} ${quanti()}`, fh = `${t} ${home.apri.toFixed(3)}`; // ogni metà si ridisegna solo quando cambia lei
+  if (fb !== home.fatto) { home.fatto = fb; porte.birra(mesce, svuota); } if (fh !== home.fattoH) { home.fattoH = fh; porte.burger(t, home.apri); }
 }
 
 /* ---------- il racconto della home: tre foto e una parola che gira ---------- */
@@ -97,7 +98,7 @@ $$('[data-sez]').forEach((b) => (b.onclick = () => mostra({ s: b.dataset.sez }))
 const scene = [{ el: $('#scena-birra'), ...creaBirra($('#scena-birra .vista')) }, { el: $('#scena-burger'), ...creaPanino($('#scena-burger .vista'), $('.strati')) }];
 let prenotaY = 1e9, inizioDock = 0;
 function misura() {
-  if (vista === 'home') { porte.misura(); home.fatto = ''; storia.a = storia.el.getBoundingClientRect().top + scrollY; storia.h = Math.max(1, storia.el.offsetHeight - $('.palco').offsetHeight); storia.visto = null; }
+  if (vista === 'home') { porte.misura(); home.fatto = home.fattoH = ''; storia.a = storia.el.getBoundingClientRect().top + scrollY; storia.h = Math.max(1, storia.el.offsetHeight - $('.palco').offsetHeight); storia.visto = null; }
   for (const s of scene) { if (s.el.hidden) continue; const p = $('.pin', s.el); s.a = s.el.getBoundingClientRect().top + scrollY; s.h = Math.max(1, s.el.offsetHeight - p.offsetHeight); const alti = calmo ? 250 : Math.max($('.intro', s.el).offsetHeight, $('.suo', s.el).offsetHeight) + 21; /* su telefono la figura finisce sempre sopra il testo */ s.misura(p.clientWidth, calmo ? Math.max(540, innerHeight) : p.clientHeight, alti); s.visto = -1; }
   const qui = scene.find((s) => !s.el.hidden); inizioDock = qui ? qui.a + qui.h + innerHeight * 0.6 : vista === 'home' ? storia.a + (calmo ? 0 : storia.h + innerHeight * 0.5) : innerHeight * 0.2; // mai sopra le animazioni
   prenotaY = $('#prenota').hidden ? 1e9 : $('#prenota').getBoundingClientRect().top + scrollY;
